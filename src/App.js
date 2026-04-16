@@ -1,24 +1,76 @@
-import logo from './logo.svg';
-import './App.css';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import LoginPage from './components/Login';
+import HrDashboard from './components/HrDashboard';
+import EmpDashboard from './components/Employee/EmpDashboard';
+import EmpLeaveManagement from './components/Employee/EmpLeaveManagement';
+import TasksView from './components/Employee/TasksView';
+import ProjectDashboard from './components/Employee/ProjectDashboard';
+import EmployeeProfile from './components/Employee/EmployeeProfile';
+
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const isAuthenticated = localStorage.getItem('authToken');
+  console.log('ProtectedRoute - isAuthenticated:', !!isAuthenticated);
+  console.log('ProtectedRoute - authToken:', isAuthenticated);
+  return isAuthenticated ? children : <Navigate to="/login" />;
+};
+
+// Role-based redirect component
+const RoleBasedRedirect = () => {
+  const userRole = localStorage.getItem('role');  
+  const isAuthenticated = localStorage.getItem('authToken');
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/login" />;
+  }
+  
+  if (userRole === 'ADMIN') {
+    return <Navigate to="/HrDashboard" />;
+  } else if(userRole === 'USER') {
+    return <Navigate to="/EmpDashboard" />;  
+  }
+};
 
 function App() {
+  
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <div className="App">
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route 
+            path="/HrDashboard" 
+            element={
+              <ProtectedRoute>
+                <HrDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/EmpDashboard" 
+            element={
+              <ProtectedRoute>
+                <EmpDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/" element={<RoleBasedRedirect />} />
+          <Route 
+            path="/EmpLeaveManagement" 
+            element={
+              <ProtectedRoute>
+                <EmpLeaveManagement />
+              </ProtectedRoute>
+            } 
+          />
+          <Route path="/TasksView" element={<TasksView/>}/>
+          <Route path="/ProjectDashboard" element={<ProjectDashboard/>}/>
+          <Route path="/EmployeeProfile" element={<EmployeeProfile/>}/>
+        </Routes>
+      </div>
+    </Router>
   );
 }
 
