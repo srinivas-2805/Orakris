@@ -30,11 +30,11 @@ const LoginPage = () => {
     setError('');
 
     try {
-      console.log('Making API call to:', `${process.env.REACT_APP_BASE_URL}/api/auth/signin`);
+      console.log('Making API call to:', `${process.env.REACT_APP_BASE_URL}/auth/signin`);
       console.log('Request data:', { username: formData.username, password: formData.password });
-      
+
       const response = await axios.post(
-        `${process.env.REACT_APP_BASE_URL}/api/auth/signin`,
+        `${process.env.REACT_APP_BASE_URL}/auth/signin`,
         {
           username: formData.username,
           password: formData.password
@@ -45,12 +45,13 @@ const LoginPage = () => {
       console.log('Response data:', response.data);
       console.log('Response status:', response.status);
 
+
       // Check if response is successful
       if (response.status === 200 && response.data) {
         const { token, type, username, role } = response.data;
-        
+
         console.log('Extracted data:', { token, type, username, role });
-        
+
         // Store authentication data in localStorage
         localStorage.setItem('authToken', token);
         localStorage.setItem('tokenType', type);
@@ -58,7 +59,7 @@ const LoginPage = () => {
         localStorage.setItem('role', role); // Changed from 'userRole' to 'role'
 
         console.log('Stored in localStorage, checking role for navigation...');
-        
+
         // Role-based navigation
         if (role === 'ADMIN') {
           console.log('Admin role detected, navigating to HR Dashboard');
@@ -73,7 +74,7 @@ const LoginPage = () => {
       } else {
         setError('Login failed. Invalid response from server.');
       }
-      
+
     } catch (error) {
       console.error('Login error:', error);
       console.error('Error response:', error.response);
@@ -87,16 +88,16 @@ const LoginPage = () => {
     <div className="login-container">
       <div className="login-left">
         <div className="logo-container">
-          <img 
-            src="https://orakris.com/assets/orakrislogonav.png" 
-            alt="Orakris Logo" 
+          <img
+            src="https://orakris.com/assets/orakrislogonav.png"
+            alt="Orakris Logo"
             className="logo"
           />
         </div>
         {/* <h1 className="company-name">ORAKRIS</h1> */}
         <p className="tagline">Secure Access for Orakris Team</p>
       </div>
-      
+
       <div className="login-right">
         <div className="login-form-container">
           <h2 className="form-title">Log in</h2>
@@ -105,30 +106,30 @@ const LoginPage = () => {
             <div className="form-group">
               <div className="input-with-icon">
                 <span className="icon user-icon"></span>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   name="username"
-                  placeholder="Employee ID or Email" 
+                  placeholder="Employee ID or Email"
                   value={formData.username}
                   onChange={handleInputChange}
                   required
                 />
               </div>
             </div>
-            
+
             <div className="form-group">
               <div className="input-with-icon">
                 <span className="icon lock-icon"></span>
-                <input 
-                  type={showPassword ? "text" : "password"} 
+                <input
+                  type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="Password" 
+                  placeholder="Password"
                   value={formData.password}
                   onChange={handleInputChange}
                   required
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="password-toggle"
                   onClick={togglePasswordVisibility}
                 >
@@ -136,16 +137,16 @@ const LoginPage = () => {
                 </button>
               </div>
             </div>
-            
+
             <button type="submit" className="login-button" disabled={loading}>
               {loading ? 'Logging in...' : 'Log in'}
             </button>
           </form>
-          
+
           <div className="help-text">
             <p>Need Help? Contact IT</p>
           </div>
-          
+
           <div className="copyright">
             <p>Copyright © 2023 Orakris. All rights Reserved</p>
           </div>

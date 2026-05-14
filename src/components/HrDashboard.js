@@ -1,21 +1,37 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FiHome, 
-  FiUsers, 
-  FiCalendar, 
-  FiBriefcase, 
-  FiFileText, 
-  FiUser, 
-  FiTarget, 
-  FiBook, 
-  FiDollarSign, 
-  FiCreditCard, 
-  FiTrendingUp, 
-  FiSettings, 
+import {
+  FiHome,
+  FiUsers,
+  FiCalendar,
+  FiBriefcase,
+  FiFileText,
+  FiUser,
+  FiTarget,
+  FiBook,
+  FiDollarSign,
+  FiCreditCard,
+  FiTrendingUp,
+  FiSettings,
   FiHelpCircle,
   FiLogOut
 } from 'react-icons/fi';
 import './HrDashboard.css';
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: process.env.REACT_APP_BASE_URL,
+});
+
+api.interceptors.request.use((config) => {
+
+  const token = localStorage.getItem('authToken');
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
 
 const Dashboard = () => {
   const [activeItem, setActiveItem] = useState('Dashboard');
@@ -24,6 +40,9 @@ const Dashboard = () => {
     finance: false
   });
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [pendingLeaves, setPendingLeaves] = useState([]);
+  const [loadingLeaves, setLoadingLeaves] = useState(false);
+  const [leaveError, setLeaveError] = useState('');
 
   const toggleSection = (section) => {
     setExpandedSections({
@@ -42,7 +61,7 @@ const Dashboard = () => {
     localStorage.removeItem('tokenType');
     localStorage.removeItem('username');
     localStorage.removeItem('role');
-    
+
     // Navigate to login page
     window.location.href = '/login';
   };
@@ -51,36 +70,69 @@ const Dashboard = () => {
     setShowProfileDropdown(!showProfileDropdown);
   };
 
+  const fetchPendingLeaves = async () => {
+
+    try {
+
+      setLoadingLeaves(true);
+
+      const response = await api.get('/leave/pending');
+
+      console.log("Pending Leaves:", response.data);
+
+      setPendingLeaves(response.data);
+
+    } catch (error) {
+
+      console.error(
+        "Error fetching pending leaves:",
+        error
+      );
+
+      setLeaveError(
+        'Failed to fetch pending leave requests.'
+      );
+
+    } finally {
+
+      setLoadingLeaves(false);
+
+    }
+  };
+
+  useEffect(() => {
+    fetchPendingLeaves();
+  }, []);
   return (
     <div className="dashboard-container">
       <div className="sidebar">
         <nav className="nav-menu">
           <ul>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Dashboard' ? 'active' : ''}`}
               onClick={() => handleItemClick('Dashboard')}
             >
               <span className="nav-icon"><FiHome /></span>
               <span>Dashboard</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Teams' ? 'active' : ''}`}
               onClick={() => handleItemClick('Teams')}
             >
               <span className="nav-icon"><FiUsers /></span>
               <span>Teams</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Time Off' ? 'active' : ''}`}
               onClick={() => handleItemClick('Time Off')}
             >
               <span className="nav-icon"><FiCalendar /></span>
               <span>Time Off</span>
             </li>
-            
+
             {/* Hire Section */}
             <li className="nav-section">
-              <div 
+              <div
                 className="nav-item section-header"
                 onClick={() => toggleSection('hire')}
               >
@@ -89,28 +141,28 @@ const Dashboard = () => {
                 <span className={`expand-icon ${expandedSections.hire ? 'expanded' : ''}`}>▼</span>
               </div>
               <ul className={`sub-menu ${expandedSections.hire ? 'expanded' : ''}`}>
-                <li 
+                <li
                   className={`nav-item sub-item ${activeItem === 'Job Postings' ? 'active' : ''}`}
                   onClick={() => handleItemClick('Job Postings')}
                 >
                   <span className="nav-icon"><FiFileText /></span>
                   <span>Job Postings</span>
                 </li>
-                <li 
+                <li
                   className={`nav-item sub-item ${activeItem === 'Applicants' ? 'active' : ''}`}
                   onClick={() => handleItemClick('Applicants')}
                 >
                   <span className="nav-icon"><FiUser /></span>
                   <span>Applicants</span>
                 </li>
-                <li 
+                <li
                   className={`nav-item sub-item ${activeItem === 'Onboarding' ? 'active' : ''}`}
                   onClick={() => handleItemClick('Onboarding')}
                 >
                   <span className="nav-icon"><FiTarget /></span>
                   <span>Onboarding</span>
                 </li>
-                <li 
+                <li
                   className={`nav-item sub-item ${activeItem === 'Hiring Handbook' ? 'active' : ''}`}
                   onClick={() => handleItemClick('Hiring Handbook')}
                 >
@@ -119,10 +171,10 @@ const Dashboard = () => {
                 </li>
               </ul>
             </li>
-            
+
             {/* Finance Section */}
             <li className="nav-section">
-              <div 
+              <div
                 className="nav-item section-header"
                 onClick={() => toggleSection('finance')}
               >
@@ -131,14 +183,14 @@ const Dashboard = () => {
                 <span className={`expand-icon ${expandedSections.finance ? 'expanded' : ''}`}>▼</span>
               </div>
               <ul className={`sub-menu ${expandedSections.finance ? 'expanded' : ''}`}>
-                <li 
+                <li
                   className={`nav-item sub-item ${activeItem === 'Payroll' ? 'active' : ''}`}
                   onClick={() => handleItemClick('Payroll')}
                 >
                   <span className="nav-icon"><FiDollarSign /></span>
                   <span>Payroll</span>
                 </li>
-                <li 
+                <li
                   className={`nav-item sub-item ${activeItem === 'Expenses' ? 'active' : ''}`}
                   onClick={() => handleItemClick('Expenses')}
                 >
@@ -147,15 +199,15 @@ const Dashboard = () => {
                 </li>
               </ul>
             </li>
-            
-            <li 
+
+            <li
               className={`nav-item ${activeItem === 'Reports' ? 'active' : ''}`}
               onClick={() => handleItemClick('Reports')}
             >
               <span className="nav-icon"><FiTrendingUp /></span>
               <span>Reports</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Settings' ? 'active' : ''}`}
               onClick={() => handleItemClick('Settings')}
             >
@@ -164,7 +216,7 @@ const Dashboard = () => {
             </li>
           </ul>
         </nav>
-        
+
         <div className="sidebar-footer">
           <div className="help-section">
             <span className="nav-icon"><FiHelpCircle /></span>
@@ -172,7 +224,7 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
-      
+
       <div className="main-content">
         <div className="header">
           <div>
@@ -201,7 +253,7 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="dashboard-stats">
           <div className="stat-card primary">
             <div className="stat-icon">👥</div>
@@ -210,7 +262,7 @@ const Dashboard = () => {
               <div className="stat-label">Total Employees</div>
             </div>
           </div>
-          
+
           <div className="stat-card success">
             <div className="stat-icon">✅</div>
             <div className="stat-content">
@@ -218,7 +270,7 @@ const Dashboard = () => {
               <div className="stat-label">Present Today</div>
             </div>
           </div>
-          
+
           <div className="stat-card warning">
             <div className="stat-icon">⏱️</div>
             <div className="stat-content">
@@ -226,7 +278,7 @@ const Dashboard = () => {
               <div className="stat-label">Late Arrivals</div>
             </div>
           </div>
-          
+
           <div className="stat-card info">
             <div className="stat-icon">📈</div>
             <div className="stat-content">
@@ -235,7 +287,7 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="dashboard-cards">
           <div className="card">
             <div className="card-header">
@@ -245,10 +297,20 @@ const Dashboard = () => {
             <div className="card-content">
               <div className="approval-item">
                 <div className="approval-info">
-                  <div className="approval-type">Leave Requests</div>
-                  <div className="approval-meta">3 pending</div>
+                  <div className="approval-type">
+                    Leave Requests
+                  </div>
+
+                  <div className="approval-meta">
+                    {loadingLeaves
+                      ? 'Loading...'
+                      : `${pendingLeaves.length} pending`}
+                  </div>
                 </div>
-                <div className="approval-count">3</div>
+
+                <div className="approval-count">
+                  {loadingLeaves ? '...' : pendingLeaves.length}
+                </div>
               </div>
               <div className="approval-item">
                 <div className="approval-info">
@@ -266,10 +328,20 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="card-footer">
-              <button className="card-action">View All Approvals</button>
+
+              <button
+                className="card-action"
+                onClick={() =>
+                  window.location.href =
+                  '/hr/all-leaves'
+                }
+              >
+                View All Approvals
+              </button>
+
             </div>
           </div>
-          
+
           <div className="card">
             <div className="card-header">
               <h3>Payroll Status</h3>
@@ -293,7 +365,7 @@ const Dashboard = () => {
               <button className="card-action">Manage Payroll</button>
             </div>
           </div>
-          
+
           <div className="card">
             <div className="card-header">
               <h3>Hiring Pipeline</h3>
@@ -335,7 +407,7 @@ const Dashboard = () => {
               <button className="card-action">View Pipeline</button>
             </div>
           </div>
-          
+
           <div className="card">
             <div className="card-header">
               <h3>Quick Actions</h3>
@@ -350,7 +422,13 @@ const Dashboard = () => {
                   <span className="btn-icon">💰</span>
                   Run Payroll
                 </button>
-                <button className="quick-link-btn info">
+                <button
+                  className="quick-link-btn info"
+                  onClick={() =>
+                    window.location.href =
+                    '/hr/leave-approvals'
+                  }
+                >
                   <span className="btn-icon">✅</span>
                   Approve Leave
                 </button>
@@ -361,7 +439,7 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="card">
             <div className="card-header">
               <h3>Recent Activity</h3>
@@ -395,7 +473,7 @@ const Dashboard = () => {
               <button className="card-action">View All Activity</button>
             </div>
           </div>
-          
+
           <div className="card">
             <div className="card-header">
               <h3>Upcoming Events</h3>
@@ -463,9 +541,9 @@ const HrDashboard = () => {
   return (
     <div style={{ padding: '2rem', minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <header style={{ 
-          display: 'flex', 
-          justifyContent: 'space-between', 
+        <header style={{
+          display: 'flex',
+          justifyContent: 'space-between',
           alignItems: 'center',
           marginBottom: '2rem',
           padding: '1rem',
@@ -476,7 +554,7 @@ const HrDashboard = () => {
           <h1 style={{ color: '#333', margin: 0 }}>HR Dashboard</h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <span>Welcome, {localStorage.getItem('username')}</span>
-            <button 
+            <button
               onClick={handleLogout}
               style={{
                 padding: '8px 16px',
@@ -493,9 +571,9 @@ const HrDashboard = () => {
         </header>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
-          <div style={{ 
-            padding: '1.5rem', 
-            backgroundColor: 'white', 
+          <div style={{
+            padding: '1.5rem',
+            backgroundColor: 'white',
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
           }}>
@@ -503,9 +581,9 @@ const HrDashboard = () => {
             <p>Manage employee records, attendance, and performance.</p>
           </div>
 
-          <div style={{ 
-            padding: '1.5rem', 
-            backgroundColor: 'white', 
+          <div style={{
+            padding: '1.5rem',
+            backgroundColor: 'white',
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
           }}>
@@ -513,9 +591,9 @@ const HrDashboard = () => {
             <p>Handle job postings, applications, and hiring process.</p>
           </div>
 
-          <div style={{ 
-            padding: '1.5rem', 
-            backgroundColor: 'white', 
+          <div style={{
+            padding: '1.5rem',
+            backgroundColor: 'white',
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
           }}>
