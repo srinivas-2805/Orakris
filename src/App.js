@@ -9,6 +9,8 @@ import ProjectDashboard from './components/Employee/ProjectDashboard';
 import EmployeeProfile from './components/Employee/EmployeeProfile';
 import HrLeaveApprovals from './components/HrLeaveApprovals';
 import HrAllLeaves from './components/HrAllLeaves';
+import HrTeams from './components/HrTeams';
+import ProfilePage from './components/ProfilePage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -68,6 +70,22 @@ function App() {
             }
           />
           <Route
+            path="/hr/teams"
+            element={
+              <ProtectedRoute>
+                <HrTeams />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/EmpDashboard"
             element={
               <ProtectedRoute>
@@ -75,6 +93,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route path="/" element={<RoleBasedRedirect />} />
           <Route
             path="/EmpLeaveManagement"
