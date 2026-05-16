@@ -207,9 +207,7 @@ const HrAllLeaves = () => {
 
                 </div>
 
-                <button className="filter-icon-btn" onClick={() => setShowFilter(!showFilter)}>
-                    <FiFilter />
-                </button>
+                <button className="filter-icon-btn" onClick={() => setShowFilter(!showFilter)}><FiFilter /></button>
 
             </div>
 
@@ -233,10 +231,7 @@ const HrAllLeaves = () => {
 
                         {leaves.map((leave) => (
 
-                            <div
-                                key={leave.id}
-                                className="leave-card"
-                            >
+                            <div key={leave.id} className="leave-card">
 
                                 <div className="leave-details">
 
@@ -255,9 +250,7 @@ const HrAllLeaves = () => {
 
                                         <div className="leave-balance-box">
 
-                                            <span>
-                                                Leave Balance :
-                                            </span>
+                                            <span>Leave Balance :</span>
 
                                             <strong>
                                                 {

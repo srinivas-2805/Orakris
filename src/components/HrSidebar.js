@@ -63,10 +63,20 @@ const HrSidebar = ({ pageTitle, breadcrumb, children }) => {
               <span>Dashboard</span>
             </li>
             <li
-              className={`nav-item ${isActive('/teams') ? 'active' : ''}`}
-              onClick={() => navigate('/HrDashboard')}
+              className={`nav-item ${isActive('/hr/teams') ? 'active' : ''}`}
+              onClick={() => {
+
+                console.log(
+                  "Navigating to teams"
+                );
+
+                navigate('/hr/teams');
+              }}
             >
-              <span className="nav-icon"><FiUsers /></span>
+              <span className="nav-icon">
+                <FiUsers />
+              </span>
+
               <span>Teams</span>
             </li>
             <li
@@ -134,7 +144,7 @@ const HrSidebar = ({ pageTitle, breadcrumb, children }) => {
               <span className="nav-icon"><FiTrendingUp /></span>
               <span>Reports</span>
             </li>
-            <li className="nav-item">
+            <li className="nav-item" onClick={() => navigate('/profile')}>
               <span className="nav-icon"><FiSettings /></span>
               <span>Settings</span>
             </li>

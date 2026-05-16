@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  FiHome, 
-  FiCheckSquare, 
-  FiCalendar, 
-  FiFolder, 
-  FiTrendingUp, 
-  FiUsers, 
-  FiSettings, 
+import {
+  FiHome,
+  FiCheckSquare,
+  FiCalendar,
+  FiFolder,
+  FiTrendingUp,
+  FiUsers,
+  FiSettings,
   FiHelpCircle,
   FiBell,
   FiLogOut
@@ -21,9 +21,9 @@ const EmpSidebarTopbar = () => {
 
   const handleItemClick = (item) => {
     setActiveItem(item);
-    
+
     // Navigate based on the menu item clicked
-    switch(item) {
+    switch (item) {
       case 'EmpDashboard':
         navigate('/EmpDashboard');
         break;
@@ -34,7 +34,7 @@ const EmpSidebarTopbar = () => {
         // navigate('/Calendar'); // Add when Calendar page is ready
         break;
       case 'Projects':
-        navigate('/ProjectDashboard');  
+        navigate('/ProjectDashboard');
         break;
       case 'Reports':
         // navigate('/Reports'); // Add when Reports page is ready
@@ -56,7 +56,7 @@ const EmpSidebarTopbar = () => {
     localStorage.removeItem('tokenType');
     localStorage.removeItem('username');
     localStorage.removeItem('role');
-    
+
     // Navigate to login page
     navigate('/login');
   };
@@ -70,49 +70,49 @@ const EmpSidebarTopbar = () => {
       <div className="sidebar">
         <nav className="nav-menu">
           <ul>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'EmpDashboard' ? 'active' : ''}`}
               onClick={() => handleItemClick('EmpDashboard')}
             >
               <span className="nav-icon"><FiHome /></span>
               <span className="nav-text">Dashboard</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Tasks' ? 'active' : ''}`}
               onClick={() => handleItemClick('Tasks')}
             >
               <span className="nav-icon"><FiCheckSquare /></span>
               <span className="nav-text">Tasks</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Calendar' ? 'active' : ''}`}
               onClick={() => handleItemClick('Calendar')}
             >
               <span className="nav-icon"><FiCalendar /></span>
               <span className="nav-text">Calendar</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Projects' ? 'active' : ''}`}
               onClick={() => handleItemClick('Projects')}
             >
               <span className="nav-icon"><FiFolder /></span>
               <span className="nav-text">Projects</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Reports' ? 'active' : ''}`}
               onClick={() => handleItemClick('Reports')}
             >
               <span className="nav-icon"><FiTrendingUp /></span>
               <span className="nav-text">Reports</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Team' ? 'active' : ''}`}
               onClick={() => handleItemClick('Team')}
             >
               <span className="nav-icon"><FiUsers /></span>
               <span className="nav-text">Team</span>
             </li>
-            <li 
+            <li
               className={`nav-item ${activeItem === 'Settings' ? 'active' : ''}`}
               onClick={() => handleItemClick('Settings')}
             >
@@ -121,7 +121,7 @@ const EmpSidebarTopbar = () => {
             </li>
           </ul>
         </nav>
-        
+
         <div className="sidebar-footer">
           <div className="help-section">
             <span className="nav-icon"><FiHelpCircle /></span>
@@ -129,7 +129,7 @@ const EmpSidebarTopbar = () => {
           </div>
         </div>
       </div>
-      
+
       <div className="header">
         <div>
           <h1>Hello Jane!</h1>
