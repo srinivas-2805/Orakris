@@ -108,7 +108,7 @@ const HrLeaveApprovals = () => {
             alert(`Leave ${status.toLowerCase()} successfully`);
             fetchPendingLeaves();
         } catch (err) {
-            console.error(err);
+            console.error(err); 
             if (err.response) {
                 alert(err.response.data.message || `Failed to ${status.toLowerCase()} leave`);
             } else {

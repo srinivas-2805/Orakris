@@ -28,9 +28,24 @@ const HrAllLeaves = () => {
     const [selectedStatus, setSelectedStatus] = useState('ALL');
 
     const [selectedType, setSelectedType] = useState('ALL');
+    const [showPendingOnly, setShowPendingOnly] =
+        useState(false);
 
     const [showFilter, setShowFilter] = useState(false);
     const [leaveBalances, setLeaveBalances] = useState({});
+
+    const filteredApprovalLeaves =
+        leaves.filter((leave) => {
+
+            if (showPendingOnly) {
+
+                return (
+                    leave.status === 'PENDING'
+                );
+            }
+
+            return true;
+        });
     const fetchAllLeaves = async (status = 'ALL', type = 'ALL') => {
         try {
             setLoading(true);
@@ -79,121 +94,199 @@ const HrAllLeaves = () => {
         }
     };
 
+    const handleLeaveAction =
+        async (leaveId, status) => {
+
+            try {
+
+                const remarks =
+                    status === 'APPROVED'
+                        ? 'Approved by HR'
+                        : 'Rejected by HR';
+
+                const payload = {
+
+                    leaveId,
+
+                    status,
+
+                    remarks
+                };
+
+                console.log(
+                    'LEAVE ACTION PAYLOAD:',
+                    payload
+                );
+
+                const response =
+                    await api.put(
+                        '/leave/approve',
+                        payload
+                    );
+
+                console.log(
+                    'LEAVE ACTION RESPONSE:',
+                    response.data
+                );
+
+                fetchAllLeaves(
+                    selectedStatus,
+                    selectedType
+                );
+
+            } catch (err) {
+
+                console.error(err);
+
+                alert(
+                    `Failed to ${status.toLowerCase()} leave`
+                );
+            }
+        };
+
     useEffect(() => {
 
         fetchAllLeaves();
 
     }, []);
 
-    const handleStatusChange = (e) => {
-
-        const status = e.target.value;
-
-        setSelectedStatus(status);
-
-        fetchAllLeaves(status);
-    };
-
-    const getStatusClass = (status) => {
-
-        switch (status) {
-
-            case 'APPROVED':
-                return 'approved';
-
-            case 'REJECTED':
-                return 'rejected';
-
-            default:
-                return 'pending';
-        }
-    };
-
     return (
 
         <HrSidebar pageTitle="All Leave Requests" breadcrumb="All Leaves">
-
-            <div className="top-actions">
-
-                <button className="back-btn" onClick={() => navigate('/HrDashboard')}>
-                    <FiArrowLeft />
-                    Back to Dashboard
-                </button>
-
-            </div>
 
             <div className="search-filter-row">
 
                 <div className="search-container">
 
+                    <button
+                        className="search-back-btn"
+                        onClick={() => navigate('/HrDashboard')}
+                    >
+                        <FiArrowLeft />
+                    </button>
+
                     <input
-                        type="text" placeholder="Search leave requests..." className="search-input" onFocus={() => setShowFilter(true)} />
+                        type="text"
+                        placeholder="Search leave requests..."
+                        className="search-input"
+                        onFocus={() =>
+                            setShowFilter(true)
+                        }
+                    />
+
+                    <button
+                        className="filter-icon-btn inside-search-filter"
+                        onClick={() =>
+                            setShowFilter(!showFilter)
+                        }
+                    >
+                        <FiFilter />
+                    </button>
 
                     {
                         showFilter && (
 
                             <div className="filter-dropdown-panel">
 
-                                <h3 className="filter-heading">Filters</h3>
+                                <h3 className="filter-heading">
+                                    Filters
+                                </h3>
 
                                 <div className="filter-grid">
 
                                     <div className="filter-group">
 
-                                        <label className="filter-label">Leave Status</label>
+                                        <label className="filter-label">
+                                            Leave Status
+                                        </label>
 
-                                        <select className="filter-select" value={selectedStatus} onChange={(e) => {
+                                        <select
+                                            className="filter-select"
+                                            value={selectedStatus}
+                                            onChange={(e) => {
 
-                                            const value = e.target.value;
+                                                const value =
+                                                    e.target.value;
 
-                                            setSelectedStatus(value);
+                                                setSelectedStatus(
+                                                    value
+                                                );
 
-                                            fetchAllLeaves(
-                                                value,
-                                                selectedType
-                                            );
-                                        }}
+                                                fetchAllLeaves(
+                                                    value,
+                                                    selectedType
+                                                );
+                                            }}
                                         >
 
-                                            <option value="ALL">All Status</option>
+                                            <option value="ALL">
+                                                All Status
+                                            </option>
 
-                                            <option value="PENDING">Pending</option>
+                                            <option value="PENDING">
+                                                Pending
+                                            </option>
 
-                                            <option value="APPROVED">Approved</option>
+                                            <option value="APPROVED">
+                                                Approved
+                                            </option>
 
-                                            <option value="REJECTED">Rejected</option>
+                                            <option value="REJECTED">
+                                                Rejected
+                                            </option>
 
                                         </select>
 
                                     </div>
 
-
-
                                     <div className="filter-group">
 
-                                        <label className="filter-label">Leave Type</label>
+                                        <label className="filter-label">
+                                            Leave Type
+                                        </label>
 
-                                        <select className="filter-select" value={selectedType} onChange={(e) => {
+                                        <select
+                                            className="filter-select"
+                                            value={selectedType}
+                                            onChange={(e) => {
 
-                                            const value = e.target.value;
+                                                const value =
+                                                    e.target.value;
 
-                                            setSelectedType(value);
+                                                setSelectedType(
+                                                    value
+                                                );
 
-                                            fetchAllLeaves(selectedStatus, value);
-                                        }}
+                                                fetchAllLeaves(
+                                                    selectedStatus,
+                                                    value
+                                                );
+                                            }}
                                         >
 
-                                            <option value="ALL"> All Types</option>
+                                            <option value="ALL">
+                                                All Types
+                                            </option>
 
-                                            <option value="ANNUAL">Annual</option>
+                                            <option value="ANNUAL">
+                                                Annual
+                                            </option>
 
-                                            <option value="SICK">Sick</option>
+                                            <option value="SICK">
+                                                Sick
+                                            </option>
 
-                                            <option value="CASUAL">Casual</option>
+                                            <option value="CASUAL">
+                                                Casual
+                                            </option>
 
-                                            <option value="MATERNITY">Maternity</option>
+                                            <option value="MATERNITY">
+                                                Maternity
+                                            </option>
 
-                                            <option value="PATERNITY">Paternity</option>
+                                            <option value="PATERNITY">
+                                                Paternity
+                                            </option>
 
                                         </select>
 
@@ -207,7 +300,38 @@ const HrAllLeaves = () => {
 
                 </div>
 
-                <button className="filter-icon-btn" onClick={() => setShowFilter(!showFilter)}><FiFilter /></button>
+                <div className="approval-radio-group">
+
+                    <label
+                        className={`approval-radio ${showPendingOnly
+                            ? 'active'
+                            : ''
+                            }`}
+                    >
+
+                        <input
+                            type="checkbox"
+                            checked={showPendingOnly}
+                            onChange={() =>
+                                setShowPendingOnly(
+                                    !showPendingOnly
+                                )
+                            }
+                        />
+
+                        <span>
+                            {
+                                showPendingOnly
+                                    ? 'To Be Approved'
+                                    : 'All Leaves'
+                            }
+                        </span>
+
+                    </label>
+
+                </div>
+
+
 
             </div>
 
@@ -229,7 +353,7 @@ const HrAllLeaves = () => {
 
                     <div className="leave-list">
 
-                        {leaves.map((leave) => (
+                        {filteredApprovalLeaves.map((leave) => (
 
                             <div key={leave.id} className="leave-card">
 
@@ -390,6 +514,38 @@ const HrAllLeaves = () => {
                                         }
 
                                     </p>
+                                    {
+                                        leave.status === 'PENDING' && (
+
+                                            <div className="leave-actions">
+
+                                                <button
+                                                    className="approve-btn"
+                                                    onClick={() =>
+                                                        handleLeaveAction(
+                                                            leave.id,
+                                                            'APPROVED'
+                                                        )
+                                                    }
+                                                >
+                                                    Approve
+                                                </button>
+
+                                                <button
+                                                    className="reject-btn"
+                                                    onClick={() =>
+                                                        handleLeaveAction(
+                                                            leave.id,
+                                                            'REJECTED'
+                                                        )
+                                                    }
+                                                >
+                                                    Reject
+                                                </button>
+
+                                            </div>
+                                        )
+                                    }
 
                                 </div>
 

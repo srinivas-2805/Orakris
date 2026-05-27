@@ -131,8 +131,20 @@ const EmpSidebarTopbar = () => {
       </div>
 
       <div className="header">
+
         <div>
-          <h1>Hello Jane!</h1>
+
+          <h1>
+
+            Hello {
+
+              localStorage
+                .getItem('username')
+              || 'User'
+
+            }!
+
+          </h1>
           <p className="current-date">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
         <div className="user-info">
@@ -140,11 +152,45 @@ const EmpSidebarTopbar = () => {
             <span className="notification-dot"></span>
             <FiBell />
           </div>
-          <div className="profile-section" onClick={toggleProfileDropdown}>
-            <div className="avatar">JD</div>
+          <div
+            className="profile-section"
+            onClick={toggleProfileDropdown}
+          >
+
+            <div className="avatar">
+
+              {
+                (
+                  localStorage.getItem('username')
+                  || 'U'
+                )
+                  .charAt(0)
+                  .toUpperCase()
+              }
+
+            </div>
+
             <div className="user-details">
-              <div className="user-name">Jane Doe</div>
-              <div className="user-role">Project Manager</div>
+
+              <div className="user-name">
+
+                {
+                  localStorage.getItem('username')
+                  || 'User'
+                }
+
+              </div>
+
+              <div className="user-role">
+
+                {
+                  localStorage.getItem('role')
+                    ?.replace('ROLE_', '')
+                  || 'Employee'
+                }
+
+              </div>
+
             </div>
             {showProfileDropdown && (
               <div className="profile-dropdown">

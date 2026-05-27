@@ -1,7 +1,57 @@
-import React, { useState } from 'react';
-import { FiEdit, FiSave, FiX, FiPlus, FiUpload, FiTrash2 } from 'react-icons/fi';
+import React, { useState, useEffect } from 'react';
+import {
+  FiEdit,
+  FiSave,
+  FiX,
+  FiPlus,
+  FiTrash2,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiDownload,
+  FiFilter
+} from 'react-icons/fi';
+import axios from 'axios';
 import EmpSidebarTopbar from './EmpSidebarTopbar';
 import './EmployeeProfile.css';
+
+const api = axios.create({ baseURL: process.env.REACT_APP_BASE_URL });
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('authToken');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+const CERTIFICATE_TYPES = [
+  { value: '', label: '— Select Type —' },
+  { value: 'TENTH_CERTIFICATE', label: '10th Certificate' },
+  { value: 'TWELFTH_CERTIFICATE', label: '12th Certificate' },
+  { value: 'DIPLOMA_CERTIFICATE', label: 'Diploma Certificate' },
+  { value: 'DEGREE_CERTIFICATE', label: 'Degree Certificate' },
+  { value: 'POST_GRADUATION_CERTIFICATE', label: 'Post Graduation Certificate' },
+  { value: 'PHD_CERTIFICATE', label: 'PhD Certificate' },
+  { value: 'EXPERIENCE_CERTIFICATE', label: 'Experience Certificate' },
+  { value: 'RELIEVING_LETTER', label: 'Relieving Letter' },
+  { value: 'SALARY_CERTIFICATE', label: 'Salary Certificate' },
+  { value: 'TECHNICAL_CERTIFICATION', label: 'Technical Certification' },
+  { value: 'PROFESSIONAL_CERTIFICATION', label: 'Professional Certification' },
+  { value: 'TRAINING_CERTIFICATE', label: 'Training Certificate' },
+  { value: 'AADHAAR_CARD', label: 'Aadhaar Card' },
+  { value: 'PAN_CARD', label: 'PAN Card' },
+  { value: 'PASSPORT', label: 'Passport' },
+  { value: 'DRIVING_LICENSE', label: 'Driving License' },
+  { value: 'VOTER_ID', label: 'Voter ID' },
+  { value: 'MEDICAL_CERTIFICATE', label: 'Medical Certificate' },
+  { value: 'CHARACTER_CERTIFICATE', label: 'Character Certificate' },
+  { value: 'CASTE_CERTIFICATE', label: 'Caste Certificate' },
+  { value: 'INCOME_CERTIFICATE', label: 'Income Certificate' },
+  { value: 'RESIDENCE_CERTIFICATE', label: 'Residence Certificate' },
+  { value: 'OTHER', label: 'Other' },
+];
+
+const EMPTY_CERT = {
+  certificateName: '', certificateType: '', issuingAuthority: '',
+  issueDate: '', expiryDate: '', remarks: '',
+};
 
 const EmployeeProfile = () => {
   const [activeTab, setActiveTab] = useState('professional');
@@ -10,7 +60,7 @@ const EmployeeProfile = () => {
     address: false,
     documents: false
   });
-  
+
   // Employee data
   const [employeeData, setEmployeeData] = useState({
     name: "Jane Doe",
@@ -36,29 +86,237 @@ const EmployeeProfile = () => {
     nextReviewDate: "15 March 2024",
     benefits: "Health Insurance, 20 Days Vacation, Performance Bonus"
   });
-  
+
   // Documents data
-  const [documents, setDocuments] = useState([
+  const [documents, setDocuments] = useState([]);
+
+  const [certificateSummary, setCertificateSummary] =
+    useState('');
+
+  const [certificates, setCertificates] = React.useState([
     {
-      id: 1,
-      name: "Employment Contract",
-      uploadDate: "15 March 2023",
-      type: "PDF"
-    },
-    {
-      id: 2,
-      name: "Employee Handbook",
-      uploadDate: "20 March 2023",
-      type: "PDF"
-    },
-    {
-      id: 3,
-      name: "Training Certificate",
-      uploadDate: "10 May 2023",
-      type: "PDF"
+      ...EMPTY_CERT,
+      file: null,
     }
   ]);
 
+  const [certSubmitting, setCertSubmitting] = React.useState(false);
+
+  const [certToast, setCertToast] = React.useState(null);
+
+  const [showCertForm, setShowCertForm] = React.useState(false);
+
+  const [certificateFilter, setCertificateFilter] = useState('ALL');
+
+  const [showCertificateFilters, setShowCertificateFilters] =
+    useState(false);
+
+  const [certificateSearch, setCertificateSearch] =
+    useState('');
+  const [showCertificateSummary, setShowCertificateSummary] =
+    useState(false);
+
+
+
+  const showCertToast = (type, msg) => {
+    setCertToast({ type, msg });
+    setTimeout(() => setCertToast(null), 4000);
+  };
+
+  const fetchCertificates = async (type = certificateFilter) => {
+    try {
+      let endpoint = '/certificate/my-certificates';
+      if (type === 'EDUCATIONAL') endpoint = '/certificate/my-certificates/educational';
+      if (type === 'EXPERIENCE') endpoint = '/certificate/my-certificates/experience';
+
+      const response = await api.get(endpoint);
+      console.log('CERTIFICATES:', response.data);
+      setDocuments(response.data || []);
+    } catch (err) {
+      console.error(err);
+      showCertToast('error', 'Failed to load certificates');
+    }
+  };
+
+  const fetchCertificateSummary = async () => {
+    try {
+      const response = await api.get('/certificate/my-summary');
+      console.log('CERTIFICATE SUMMARY:', response.data);
+      setCertificateSummary(response.data);
+    } catch (err) {
+      console.error('SUMMARY ERROR:', err);
+    }
+  };
+
+  const handleCertChange = (index, e) => {
+
+    const { name, value } = e.target;
+
+    const updated = [...certificates];
+
+    updated[index][name] = value;
+
+    setCertificates(updated);
+  };
+
+  const handleCertFileChange = (index, e) => {
+
+    const updated = [...certificates];
+
+    updated[index].file =
+      e.target.files[0] || null;
+
+    setCertificates(updated);
+  };
+
+  const handleAddMore = () => {
+
+    setCertificates([
+      ...certificates,
+      {
+        ...EMPTY_CERT,
+        file: null,
+      }
+    ]);
+  };
+
+  const handleRemoveCertificate = (index) => {
+
+    if (certificates.length === 1) return;
+
+    const updated =
+      certificates.filter(
+        (_, i) => i !== index
+      );
+
+    setCertificates(updated);
+  };
+
+  const handleCertSubmit = async (e) => {
+
+    e.preventDefault();
+
+    setCertSubmitting(true);
+
+    try {
+
+      for (const cert of certificates) {
+
+        if (!cert.certificateName.trim()) {
+
+          showCertToast(
+            'error',
+            'Certificate Name is required'
+          );
+
+          return;
+        }
+
+        if (!cert.certificateType) {
+
+          showCertToast(
+            'error',
+            'Please select Certificate Type'
+          );
+
+          return;
+        }
+
+        const fd = new FormData();
+
+        fd.append(
+          'certificateName',
+          cert.certificateName
+        );
+
+        fd.append(
+          'certificateType',
+          cert.certificateType
+        );
+
+        if (cert.issuingAuthority) {
+
+          fd.append(
+            'issuingAuthority',
+            cert.issuingAuthority
+          );
+        }
+
+        if (cert.issueDate) {
+
+          fd.append(
+            'issueDate',
+            cert.issueDate
+          );
+        }
+
+        if (cert.expiryDate) {
+
+          fd.append(
+            'expiryDate',
+            cert.expiryDate
+          );
+        }
+
+        if (cert.remarks) {
+
+          fd.append(
+            'remarks',
+            cert.remarks
+          );
+        }
+
+        if (cert.file) {
+
+          fd.append(
+            'file',
+            cert.file
+          );
+        }
+
+        await api.post(
+          '/certificate/upload',
+          fd,
+          {
+            headers: {
+              'Content-Type':
+                'multipart/form-data',
+            },
+          }
+        );
+      }
+
+      showCertToast(
+        'success',
+        'Certificates uploaded successfully!'
+      );
+      await fetchCertificates();
+
+      await fetchCertificateSummary();
+
+      setCertificates([
+        {
+          ...EMPTY_CERT,
+          file: null,
+        }
+      ]);
+
+      setShowCertForm(false);
+
+    } catch (err) {
+
+      console.error(err);
+
+      showCertToast(
+        'error',
+        'Upload failed'
+      );
+
+    } finally {
+
+      setCertSubmitting(false);
+    }
+  };
   const handleTabChange = (tab) => {
     setActiveTab(tab);
   };
@@ -102,8 +360,165 @@ const EmployeeProfile = () => {
     setDocuments(documents.filter(doc => doc.id !== id));
   };
 
+  const handleDownloadCertificate =
+    async (certificateId) => {
+
+      try {
+
+        const response =
+          await api.get(
+            `/certificate/download/${certificateId}`,
+            {
+              responseType: 'blob',
+            }
+          );
+
+        const contentDisposition =
+          response.headers[
+          'content-disposition'
+          ];
+
+        let fileName =
+          'certificate-file';
+
+        if (contentDisposition) {
+
+          const fileNameMatch =
+            contentDisposition.match(
+              /filename="?(.+)"?/
+            );
+
+          if (
+            fileNameMatch?.length === 2
+          ) {
+
+            fileName =
+              fileNameMatch[1];
+          }
+        }
+
+        const blob =
+          new Blob([response.data], {
+            type:
+              response.headers[
+              'content-type'
+              ],
+          });
+
+        const url =
+          window.URL.createObjectURL(blob);
+
+        const link =
+          document.createElement('a');
+
+        link.href = url;
+
+        link.setAttribute(
+          'download',
+          fileName
+        );
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        window.URL.revokeObjectURL(url);
+
+      } catch (err) {
+
+        console.error(err);
+
+        showCertToast(
+          'error',
+          'Failed to download certificate'
+        );
+      }
+    };
+
+  useEffect(() => {
+    fetchCertificates(certificateFilter);
+    fetchCertificateSummary();
+  }, [certificateFilter]);
+
+  const filteredDocuments =
+    documents.filter((doc) => {
+
+      const search =
+        certificateSearch.toLowerCase();
+
+      const matchesSearch =
+
+        doc.certificateName
+          ?.toLowerCase()
+          .includes(search)
+
+        ||
+
+        doc.certificateType
+          ?.toLowerCase()
+          .includes(search)
+
+        ||
+
+        doc.issuingAuthority
+          ?.toLowerCase()
+          .includes(search);
+
+      if (
+        certificateFilter === 'ALL'
+      ) {
+        return matchesSearch;
+      }
+
+      const educationalTypes = [
+
+        'TENTH_CERTIFICATE',
+        'TWELFTH_CERTIFICATE',
+        'DIPLOMA_CERTIFICATE',
+        'DEGREE_CERTIFICATE',
+        'POST_GRADUATION_CERTIFICATE',
+        'PHD_CERTIFICATE',
+        'TRAINING_CERTIFICATE',
+        'TECHNICAL_CERTIFICATION',
+        'PROFESSIONAL_CERTIFICATION'
+      ];
+
+      const experienceTypes = [
+
+        'EXPERIENCE_CERTIFICATE',
+        'RELIEVING_LETTER',
+        'SALARY_CERTIFICATE'
+      ];
+
+      if (
+        certificateFilter === 'EDUCATIONAL'
+      ) {
+
+        return (
+          educationalTypes.includes(
+            doc.certificateType
+          ) && matchesSearch
+        );
+      }
+
+      if (
+        certificateFilter === 'EXPERIENCE'
+      ) {
+
+        return (
+          experienceTypes.includes(
+            doc.certificateType
+          ) && matchesSearch
+        );
+      }
+
+      return matchesSearch;
+    });
+
   const renderTabContent = () => {
-    switch(activeTab) {
+    switch (activeTab) {
       case 'professional':
         return (
           <div className="tab-content">
@@ -128,9 +543,9 @@ const EmployeeProfile = () => {
               <div className="info-item">
                 <label>Education</label>
                 {editMode.professional ? (
-                  <input 
-                    type="text" 
-                    value={employeeData.education} 
+                  <input
+                    type="text"
+                    value={employeeData.education}
                     onChange={(e) => handleInputChange(e, 'education')}
                   />
                 ) : (
@@ -140,9 +555,9 @@ const EmployeeProfile = () => {
               <div className="info-item">
                 <label>Skills</label>
                 {editMode.professional ? (
-                  <input 
-                    type="text" 
-                    value={employeeData.skills} 
+                  <input
+                    type="text"
+                    value={employeeData.skills}
                     onChange={(e) => handleInputChange(e, 'skills')}
                   />
                 ) : (
@@ -152,9 +567,9 @@ const EmployeeProfile = () => {
               <div className="info-item">
                 <label>Department</label>
                 {editMode.professional ? (
-                  <input 
-                    type="text" 
-                    value={employeeData.department} 
+                  <input
+                    type="text"
+                    value={employeeData.department}
                     onChange={(e) => handleInputChange(e, 'department')}
                   />
                 ) : (
@@ -164,9 +579,9 @@ const EmployeeProfile = () => {
               <div className="info-item">
                 <label>Manager</label>
                 {editMode.professional ? (
-                  <input 
-                    type="text" 
-                    value={employeeData.manager} 
+                  <input
+                    type="text"
+                    value={employeeData.manager}
                     onChange={(e) => handleInputChange(e, 'manager')}
                   />
                 ) : (
@@ -200,9 +615,9 @@ const EmployeeProfile = () => {
               <div className="info-item">
                 <label>Address</label>
                 {editMode.address ? (
-                  <input 
-                    type="text" 
-                    value={employeeData.address} 
+                  <input
+                    type="text"
+                    value={employeeData.address}
                     onChange={(e) => handleInputChange(e, 'address')}
                   />
                 ) : (
@@ -337,58 +752,465 @@ const EmployeeProfile = () => {
       case 'documents':
         return (
           <div className="tab-content">
-            <div className="tab-header">
-              <h3>Documents</h3>
-              {!editMode.documents ? (
-                <button className="edit-btn" onClick={() => handleEditToggle('documents')}>
-                  <FiPlus /> Add Document
-                </button>
-              ) : (
-                <div className="edit-actions">
-                  <button className="save-btn" onClick={() => handleSave('documents')}>
-                    <FiSave /> Save
-                  </button>
-                  <button className="cancel-btn" onClick={() => handleEditToggle('documents')}>
-                    <FiX /> Cancel
-                  </button>
-                </div>
-              )}
-            </div>
-            
-            {editMode.documents && (
-              <div className="upload-section">
-                <div className="file-upload">
-                  <input 
-                    type="file" 
-                    id="file-upload" 
-                    onChange={handleFileUpload}
-                    style={{ display: 'none' }}
-                  />
-                  <label htmlFor="file-upload" className="upload-btn-label">
-                    <FiUpload /> Choose File
-                  </label>
-                </div>
+            {/* ── Toast ── */}
+            {certToast && (
+              <div className={`cert-toast-inline cert-toast-inline--${certToast.type}`}>
+                {certToast.type === 'success' ? <FiCheckCircle size={14} /> : <FiAlertCircle size={14} />}
+                <span>{certToast.msg}</span>
+                <button onClick={() => setCertToast(null)} className="cert-toast-x"><FiX size={12} /></button>
               </div>
             )}
-            
+
+            <div className="tab-header">
+
+              <h3>
+                Documents &amp; Certificates
+              </h3>
+
+              <div className="documents-top-actions">
+
+                <button
+                  type="button"
+                  className="summary-btn"
+                  onClick={() =>
+                    setShowCertificateSummary(
+                      !showCertificateSummary
+                    )
+                  }
+                >
+                  Summary
+                </button>
+
+                <button
+                  className="edit-btn"
+                  onClick={() =>
+                    setShowCertForm(!showCertForm)
+                  }
+                >
+                  <FiPlus />
+
+                  {showCertForm
+                    ? 'Cancel'
+                    : 'Upload Certificate'}
+                </button>
+
+              </div>
+
+            </div>
+
+            {showCertificateSummary && (
+
+              <div className="certificate-summary-dropdown">
+
+                <h4>
+                  Certificate Summary
+                </h4>
+
+                <p>
+                  {certificateSummary}
+                </p>
+
+              </div>
+            )}
+
+            <div className="certificate-search-filter-wrapper">
+
+              <div className="certificate-search-box">
+
+                <input
+                  type="text"
+                  placeholder="Search certificates..."
+                  value={certificateSearch}
+                  onChange={(e) =>
+                    setCertificateSearch(e.target.value)
+                  }
+                  onFocus={() =>
+                    setShowCertificateFilters(true)
+                  }
+                />
+
+              </div>
+
+              <button
+                type="button"
+                className="certificate-filter-toggle"
+                onClick={() =>
+                  setShowCertificateFilters(
+                    !showCertificateFilters
+                  )
+                }
+              >
+                <FiFilter />
+              </button>
+
+            </div>
+
+            {showCertificateFilters && (
+
+              <div className="certificate-filter-dropdown">
+
+                <button
+                  type="button"
+                  className={
+                    certificateFilter === 'ALL'
+                      ? 'certificate-filter-item active'
+                      : 'certificate-filter-item'
+                  }
+                  onClick={() => {
+
+                    setCertificateFilter('ALL');
+
+                    setShowCertificateFilters(false);
+                  }}
+                >
+                  All Certificates
+                </button>
+
+                <button
+                  type="button"
+                  className={
+                    certificateFilter === 'EDUCATIONAL'
+                      ? 'certificate-filter-item active'
+                      : 'certificate-filter-item'
+                  }
+                  onClick={() => {
+
+                    setCertificateFilter(
+                      'EDUCATIONAL'
+                    );
+
+                    setShowCertificateFilters(false);
+                  }}
+                >
+                  Educational
+                </button>
+
+                <button
+                  type="button"
+                  className={
+                    certificateFilter === 'EXPERIENCE'
+                      ? 'certificate-filter-item active'
+                      : 'certificate-filter-item'
+                  }
+                  onClick={() => {
+
+                    setCertificateFilter(
+                      'EXPERIENCE'
+                    );
+
+                    setShowCertificateFilters(false);
+                  }}
+                >
+                  Experience
+                </button>
+
+              </div>
+            )}
+
+            {/* ── Upload Form ── */}
+            {showCertForm && (
+              <form
+                className="cert-form-inline"
+                onSubmit={handleCertSubmit}
+                noValidate
+              >
+
+                {certificates.map((cert, index) => (
+
+                  <div
+                    key={index}
+                    className="multi-cert-card"
+                  >
+
+
+                    <div className="cert-form-grid">
+
+                      <div className="cert-form-field cert-form-field--full">
+
+                        <label>
+                          Certificate Name
+                          <span className="cert-req">*</span>
+                        </label>
+
+                        <input
+                          type="text"
+                          name="certificateName"
+                          placeholder="e.g. B.Tech Degree"
+                          value={cert.certificateName}
+                          onChange={(e) =>
+                            handleCertChange(index, e)
+                          }
+                        />
+
+                      </div>
+
+                      <div className="cert-form-field">
+
+                        <label>
+                          Certificate Type
+                          <span className="cert-req">*</span>
+                        </label>
+
+                        <select
+                          name="certificateType"
+                          value={cert.certificateType}
+                          onChange={(e) =>
+                            handleCertChange(index, e)
+                          }
+                        >
+                          {CERTIFICATE_TYPES.map((t) => (
+                            <option
+                              key={t.value}
+                              value={t.value}
+                            >
+                              {t.label}
+                            </option>
+                          ))}
+                        </select>
+
+                      </div>
+
+                      <div className="cert-form-field">
+
+                        <label>
+                          Issuing Authority
+                        </label>
+
+                        <input
+                          type="text"
+                          name="issuingAuthority"
+                          placeholder="e.g. JNTU Hyderabad"
+                          value={cert.issuingAuthority}
+                          onChange={(e) =>
+                            handleCertChange(index, e)
+                          }
+                        />
+
+                      </div>
+
+                      <div className="cert-form-field">
+
+                        <label>
+                          Issue Date
+                        </label>
+
+                        <input
+                          type="date"
+                          name="issueDate"
+                          value={cert.issueDate}
+                          onChange={(e) =>
+                            handleCertChange(index, e)
+                          }
+                        />
+
+                      </div>
+
+                      <div className="cert-form-field">
+
+                        <label>
+                          Expiry Date
+                        </label>
+
+                        <input
+                          type="date"
+                          name="expiryDate"
+                          value={cert.expiryDate}
+                          onChange={(e) =>
+                            handleCertChange(index, e)
+                          }
+                        />
+
+                      </div>
+
+                      <div className="cert-form-field cert-form-field--full">
+
+                        <label>
+                          Remarks
+                        </label>
+
+                        <textarea
+                          name="remarks"
+                          rows={2}
+                          placeholder="Additional notes..."
+                          value={cert.remarks}
+                          onChange={(e) =>
+                            handleCertChange(index, e)
+                          }
+                        />
+
+                      </div>
+
+                      {/* File picker */}
+
+                      <div className="cert-form-field cert-form-field--full">
+
+                        <label>
+                          Attach File
+                        </label>
+
+                        <div className="cert-file-row">
+
+                          <label className="cert-file-pick">
+
+                            {cert.file
+                              ? cert.file.name
+                              : 'Choose file (PDF, JPG, PNG)'}
+
+                            <input
+                              type="file"
+                              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                              style={{ display: 'none' }}
+                              onChange={(e) =>
+                                handleCertFileChange(index, e)
+                              }
+                            />
+
+                          </label>
+
+                          {cert.file && (
+
+                            <button
+                              type="button"
+                              className="cert-file-clear"
+                              onClick={() => {
+
+                                const updated = [...certificates];
+
+                                updated[index].file = null;
+
+                                setCertificates(updated);
+                              }}
+                            >
+                              <FiX size={13} />
+                            </button>
+                          )}
+
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  className="add-more-btn"
+                  onClick={handleAddMore}
+                >
+                  + Add More
+                </button>
+
+                <div className="cert-form-actions">
+
+                  <button
+                    type="button"
+                    className="cancel-btn"
+                    onClick={() => {
+
+                      if (certificates.length === 1) {
+
+                        setShowCertForm(false);
+
+                        setCertificates([
+                          {
+                            ...EMPTY_CERT,
+                            file: null,
+                          }
+                        ]);
+
+                      } else {
+
+                        const updated =
+                          certificates.slice(0, -1);
+
+                        setCertificates(updated);
+                      }
+                    }}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="save-btn"
+                    disabled={certSubmitting}
+                  >
+                    {certSubmitting
+                      ? 'Uploading…'
+                      : 'Upload'}
+                  </button>
+
+                </div>
+
+              </form>
+            )}
+
+            {/* ── Documents list ── */}
+
+
+
             <div className="documents-container">
-              {documents.map(doc => (
-                <div key={doc.id} className="document-item">
+              {filteredDocuments.length === 0 && <p className="cert-empty">No documents uploaded yet.</p>}
+              {filteredDocuments.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="document-item"
+                >
+
                   <div className="document-header">
-                    <h4>{doc.name}</h4>
-                    {editMode.documents && (
-                      <button 
-                        className="delete-btn" 
-                        onClick={() => handleDeleteDocument(doc.id)}
+
+                    <h4>
+                      {doc.certificateName}
+                    </h4>
+
+                    <div className="document-actions">
+
+                      <button
+                        className="download-btn"
+                        onClick={() =>
+                          handleDownloadCertificate(doc.id)
+                        }
+                      >
+                        <FiDownload />
+                      </button>
+
+                      <button
+                        className="delete-btn"
+                        onClick={() =>
+                          handleDeleteDocument(doc.id)
+                        }
                       >
                         <FiTrash2 />
                       </button>
-                    )}
+
+                    </div>
+
                   </div>
+
                   <div className="document-details">
-                    <p>Uploaded: {doc.uploadDate}</p>
-                    <p>Type: {doc.type}</p>
+
+                    <p>
+                      Type:
+                      {' '}
+                      {doc.certificateType}
+                    </p>
+
+                    <p>
+                      Authority:
+                      {' '}
+                      {doc.issuingAuthority || '-'}
+                    </p>
+
+                    <p>
+                      Issue Date:
+                      {' '}
+                      {doc.issueDate || '-'}
+                    </p>
+
                   </div>
+
                 </div>
               ))}
             </div>
@@ -402,11 +1224,11 @@ const EmployeeProfile = () => {
   return (
     <div className="dashboard-layout">
       <EmpSidebarTopbar />
-      
+
       <div className="main-content">
         <div className="employee-profile">
           <h2>Employee Profile</h2>
-          
+
           <div className="profile-container">
             <div className="profile-left">
               <div className="profile-photo">
@@ -414,69 +1236,69 @@ const EmployeeProfile = () => {
                   <span>GA</span>
                 </div>
               </div>
-              
+
               <div className="basic-info">
                 <h3>{employeeData.name}</h3>
                 <p className="position">{employeeData.position}</p>
-                
+
                 <div className="info-item">
                   <label>Email</label>
                   <p>{employeeData.email}</p>
                 </div>
-                
+
                 <div className="info-item">
                   <label>Phone</label>
                   <p>{employeeData.phone}</p>
                 </div>
               </div>
             </div>
-            
+
             <div className="profile-right">
               <div className="tabs">
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'professional' ? 'active' : ''}`}
                   onClick={() => handleTabChange('professional')}
                 >
                   Professional Information
                 </button>
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'address' ? 'active' : ''}`}
                   onClick={() => handleTabChange('address')}
                 >
                   Home Address
                 </button>
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'tax' ? 'active' : ''}`}
                   onClick={() => handleTabChange('tax')}
                 >
                   Tax Information
                 </button>
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'job' ? 'active' : ''}`}
                   onClick={() => handleTabChange('job')}
                 >
                   Job Information
                 </button>
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'salary' ? 'active' : ''}`}
                   onClick={() => handleTabChange('salary')}
                 >
                   Salary Information
                 </button>
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'payslips' ? 'active' : ''}`}
                   onClick={() => handleTabChange('payslips')}
                 >
                   Payslips
                 </button>
-                <button 
+                <button
                   className={`tab-button ${activeTab === 'documents' ? 'active' : ''}`}
                   onClick={() => handleTabChange('documents')}
                 >
                   Documents
                 </button>
               </div>
-              
+
               <div className="tab-content-container">
                 {renderTabContent()}
               </div>
