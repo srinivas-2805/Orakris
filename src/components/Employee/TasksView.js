@@ -1,201 +1,391 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import {
+  FiSearch, FiFilter, FiChevronDown, FiMoreHorizontal,
+  FiTrash2, FiEye, FiCheckSquare, FiSquare,
+  FiArrowUp, FiArrowRight, FiArrowDown, FiAlertCircle,
+  FiRefreshCw, FiX, FiLayers
+} from 'react-icons/fi';
 import EmpSidebarTopbar from './EmpSidebarTopbar';
 import './TasksView.css';
 
-const TasksView = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const tasksPerPage = 10;
+const api = axios.create({ baseURL: process.env.REACT_APP_BASE_URL });
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('authToken');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-  // Sample tasks data with arrow priorities
-  const tasks = [
-    { id: 1, projectName: 'E-commerce Platform', taskName: 'Fix Add Worklog API issue', status: 'In progress', date: 'Mar 22, 2023', priority: 'High', assignedBy: 'John Smith' },
-    { id: 2, projectName: 'User Management System', taskName: 'Update user authentication flow', status: 'To do', date: 'Mar 23, 2023', priority: 'Medium', assignedBy: 'Sarah Johnson' },
-    { id: 3, projectName: 'Database System', taskName: 'Database optimization for queries', status: 'In Review', date: 'Mar 24, 2023', priority: 'High', assignedBy: 'Mike Wilson' },
-    { id: 4, projectName: 'Mobile App', taskName: 'Implement responsive design for mobile', status: 'Tasks completed', date: 'Mar 20, 2023', priority: 'Medium', assignedBy: 'Emily Davis' },
-    { id: 5, projectName: 'Payment Gateway', taskName: 'Fix security vulnerability in payment module', status: 'Blocker', date: 'Mar 25, 2023', priority: 'High', assignedBy: 'John Smith' },
-    { id: 6, projectName: 'Documentation', taskName: 'Create API documentation', status: 'In Review', date: 'Mar 26, 2023', priority: 'Low', assignedBy: 'Sarah Johnson' },
-    { id: 7, projectName: 'Performance Optimization', taskName: 'Optimize image loading for dashboard', status: 'To do', date: 'Mar 27, 2023', priority: 'Medium', assignedBy: 'Mike Wilson' },
-    { id: 8, projectName: 'UI/UX Enhancement', taskName: 'Implement dark mode feature', status: 'In progress', date: 'Mar 28, 2023', priority: 'Low', assignedBy: 'Emily Davis' },
-    { id: 9, projectName: 'Reporting System', taskName: 'Fix bug in report generation', status: 'Tasks completed', date: 'Mar 19, 2023', priority: 'High', assignedBy: 'John Smith' },
-    { id: 10, projectName: 'Search Feature', taskName: 'Add search functionality to customer list', status: 'In progress', date: 'Mar 29, 2023', priority: 'Medium', assignedBy: 'Sarah Johnson' },
-    { id: 11, projectName: 'Legal Pages', taskName: 'Update terms and conditions page', status: 'To do', date: 'Mar 30, 2023', priority: 'Low', assignedBy: 'Mike Wilson' },
-    { id: 12, projectName: 'Data Export', taskName: 'Implement data export feature', status: 'In Review', date: 'Mar 31, 2023', priority: 'Medium', assignedBy: 'Emily Davis' },
-    { id: 13, projectName: 'System Performance', taskName: 'Fix memory leak in background process', status: 'Blocker', date: 'Apr 1, 2023', priority: 'High', assignedBy: 'John Smith' },
-    { id: 14, projectName: 'User Onboarding', taskName: 'Create onboarding tutorial for new users', status: 'To do', date: 'Apr 2, 2023', priority: 'Low', assignedBy: 'Sarah Johnson' },
-    { id: 15, projectName: 'Security System', taskName: 'Implement two-factor authentication', status: 'In progress', date: 'Apr 3, 2023', priority: 'High', assignedBy: 'Mike Wilson' },
-    { id: 16, projectName: 'Database Optimization', taskName: 'Optimize database queries for reports', status: 'Tasks completed', date: 'Mar 18, 2023', priority: 'High', assignedBy: 'Emily Davis' },
-    { id: 17, projectName: 'Task Management', taskName: 'Add filters to task management', status: 'In Review', date: 'Apr 4, 2023', priority: 'Medium', assignedBy: 'John Smith' },
-    { id: 18, projectName: 'Responsive Design', taskName: 'Fix responsive issues on tablet view', status: 'To do', date: 'Apr 5, 2023', priority: 'Medium', assignedBy: 'Sarah Johnson' },
-    { id: 19, projectName: 'Notification System', taskName: 'Implement real-time notifications', status: 'In progress', date: 'Apr 6, 2023', priority: 'High', assignedBy: 'Mike Wilson' },
-    { id: 20, projectName: 'Privacy Policy', taskName: 'Update privacy policy', status: 'Tasks completed', date: 'Mar 17, 2023', priority: 'Low', assignedBy: 'Emily Davis' },
-    { id: 21, projectName: 'Calendar Integration', taskName: 'Add calendar integration', status: 'To do', date: 'Apr 7, 2023', priority: 'Medium', assignedBy: 'John Smith' },
-    { id: 22, projectName: 'Email System', taskName: 'Fix bug in email notification system', status: 'In Review', date: 'Apr 8, 2023', priority: 'High', assignedBy: 'Sarah Johnson' },
-    { id: 23, projectName: 'Task Board', taskName: 'Implement drag and drop for task board', status: 'In progress', date: 'Apr 9, 2023', priority: 'Medium', assignedBy: 'Mike Wilson' },
-    { id: 24, projectName: 'Backup System', taskName: 'Add backup and restore functionality', status: 'To do', date: 'Apr 10, 2023', priority: 'High', assignedBy: 'Emily Davis' },
-    { id: 25, projectName: 'Dashboard Performance', taskName: 'Fix performance issues on dashboard', status: 'Blocker', date: 'Apr 11, 2023', priority: 'High', assignedBy: 'John Smith' },
-    { id: 26, projectName: 'Admin Panel', taskName: 'Create admin panel for user management', status: 'In progress', date: 'Apr 12, 2023', priority: 'High', assignedBy: 'Sarah Johnson' },
-    { id: 27, projectName: 'Keyboard Shortcuts', taskName: 'Add keyboard shortcuts', status: 'To do', date: 'Apr 13, 2023', priority: 'Low', assignedBy: 'Mike Wilson' },
-    { id: 28, projectName: 'Audit System', taskName: 'Implement audit logging', status: 'In Review', date: 'Apr 14, 2023', priority: 'Medium', assignedBy: 'Emily Davis' },
-    { id: 29, projectName: 'Time Tracking', taskName: 'Fix bug in time tracking module', status: 'Tasks completed', date: 'Mar 16, 2023', priority: 'Medium', assignedBy: 'John Smith' },
-    { id: 30, projectName: 'Bulk Operations', taskName: 'Add bulk actions for tasks', status: 'In progress', date: 'Apr 15, 2023', priority: 'Medium', assignedBy: 'Sarah Johnson' },
-    { id: 31, projectName: 'API Security', taskName: 'Implement API rate limiting', status: 'To do', date: 'Apr 16, 2023', priority: 'High', assignedBy: 'Mike Wilson' },
-    { id: 32, projectName: 'File Management', taskName: 'Fix bug in file upload feature', status: 'In Review', date: 'Apr 17, 2023', priority: 'High', assignedBy: 'Emily Davis' }
-  ];
+const STATUS_META = {
+  NOT_STARTED: { label: 'Not Started', color: '#374151', bg: '#f3f4f6', border: '#d1d5db' },
+  CREATED: { label: 'Created', color: '#0369a1', bg: '#e0f2fe', border: '#7dd3fc' },
+  IN_PROGRESS: { label: 'In Progress', color: '#1d4ed8', bg: '#dbeafe', border: '#93c5fd' },
+  OVERDUE: { label: 'Overdue', color: '#b45309', bg: '#fef3c7', border: '#fcd34d' },
+  COMPLETED: { label: 'Completed', color: '#065f46', bg: '#d1fae5', border: '#6ee7b7' },
+};
 
-  // Calculate statistics
-  const todoCount = tasks.filter(task => task.status === 'To do').length;
-  const completedCount = tasks.filter(task => task.status === 'Tasks completed').length;
-  const inReviewCount = tasks.filter(task => task.status === 'In Review').length;
-  const blockerCount = tasks.filter(task => task.status === 'Blocker').length;
+const PRIORITY_META = {
+  HIGHEST: { label: 'Highest', color: '#dc2626', Icon: FiArrowUp },
+  HIGH: { label: 'High', color: '#ea580c', Icon: FiArrowUp },
+  MEDIUM: { label: 'Medium', color: '#d97706', Icon: FiArrowRight },
+  LOW: { label: 'Low', color: '#2563eb', Icon: FiArrowDown },
+  LOWEST: { label: 'Lowest', color: '#64748b', Icon: FiArrowDown },
+};
 
-  // Get status color
-  const getStatusColor = (status) => {
-    switch(status) {
-      case 'Tasks completed': return '#4caf50';
-      case 'In progress': return '#2196f3';
-      case 'To do': return '#9e9e9e';
-      case 'In Review': return '#ff9800';
-      case 'Blocker': return '#f44336';
-      default: return '#757575';
+const AVATAR_COLORS = ['#6366f1', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
+
+function Avatar({ name, size = 26 }) {
+  const idx = name ? name.charCodeAt(0) % AVATAR_COLORS.length : 0;
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: '50%', background: AVATAR_COLORS[idx],
+      color: '#fff', fontWeight: 700, fontSize: size * 0.38,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+    }}>{name ? name.slice(0, 2).toUpperCase() : '?'}</div>
+  );
+}
+
+// Dropdown that uses fixed positioning to escape overflow:hidden
+function FixedDropdown({ anchorRef, open, children, minWidth = 130 }) {
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+
+  useEffect(() => {
+    if (open && anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect();
+      setPos({ top: rect.bottom + 4, left: rect.left });
     }
-  };
+  }, [open, anchorRef]);
 
-  // Get priority display with arrows
-  const getPriorityDisplay = (priority) => {
-    switch(priority) {
-      case 'High': return { symbol: '↑', label: 'High', color: '#f44336' };
-      case 'Medium': return { symbol: '→', label: 'Medium', color: '#ff9800' };
-      case 'Low': return { symbol: '↓', label: 'Low', color: '#4caf50' };
-      default: return { symbol: '•', label: 'Unknown', color: '#757575' };
-    }
-  };
-
-  // Pagination
-  const indexOfLastTask = currentPage * tasksPerPage;
-  const indexOfFirstTask = indexOfLastTask - tasksPerPage;
-  const currentTasks = tasks.slice(indexOfFirstTask, indexOfLastTask);
-  const totalPages = Math.ceil(tasks.length / tasksPerPage);
-
-  const handlePageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-  };
+  if (!open) return null;
 
   return (
-    <div className="tasks-layout">
+    <div
+      className="tv-fixed-dropdown"
+      style={{ top: pos.top, left: pos.left, minWidth }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function PriorityDropdown({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef(null);
+  const wrapRef = useRef(null);
+  const pm = PRIORITY_META[value] || PRIORITY_META.MEDIUM;
+
+  useEffect(() => {
+    const h = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target) &&
+        !btnRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+
+  return (
+    <div ref={wrapRef} style={{ position: 'relative' }}>
+      <button ref={btnRef} className="tv-pri-btn"
+        onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}>
+        <pm.Icon size={12} style={{ color: pm.color }} />
+        <span style={{ color: pm.color }}>{pm.label}</span>
+        <FiChevronDown size={10} className={`tv-chevron ${open ? 'open' : ''}`} />
+      </button>
+      <FixedDropdown anchorRef={btnRef} open={open} minWidth={130}>
+        {Object.entries(PRIORITY_META).map(([k, v]) => (
+          <button key={k} className={`tv-dd-item ${value === k ? 'active' : ''}`}
+            onClick={(e) => { e.stopPropagation(); onChange(k); setOpen(false); }}>
+            <v.Icon size={12} style={{ color: v.color }} />
+            <span>{v.label}</span>
+          </button>
+        ))}
+      </FixedDropdown>
+    </div>
+  );
+}
+
+function RowMenu({ task, onView, onDelete }) {
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef(null);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const h = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target) &&
+        !btnRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+
+  return (
+    <div ref={wrapRef} style={{ position: 'relative' }}>
+      <button ref={btnRef} className="tv-row-menu-btn"
+        onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}>
+        <FiMoreHorizontal size={15} />
+      </button>
+      <FixedDropdown anchorRef={btnRef} open={open} minWidth={150}>
+        <button className="tv-dd-item" onClick={() => { onView(task); setOpen(false); }}>
+          <FiEye size={13} /> View project
+        </button>
+        <div className="tv-dd-divider" />
+        <button className="tv-dd-item danger" onClick={() => { onDelete(task); setOpen(false); }}>
+          <FiTrash2 size={13} /> Delete
+        </button>
+      </FixedDropdown>
+    </div>
+  );
+}
+
+export default function TasksView() {
+  const navigate = useNavigate();
+
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [selected, setSelected] = useState(new Set());
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [priorities, setPriorities] = useState({});
+  const [showFilter, setShowFilter] = useState(false);
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 25;
+
+  const fetchTasks = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const r = await api.get('/project/task/getMyTasks');
+      setTasks(r.data);
+    } catch { setError('Failed to load tasks.'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { fetchTasks(); }, [fetchTasks]);
+
+  const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+
+  const updateStatus = async (task, newStatus) => {
+    try {
+      await api.post('/project/task/create', {
+        taskId: task.taskId, title: task.title, description: task.description,
+        taskStatus: newStatus, deadLine: task.deadLine || null,
+        projectId: task.projectId, username: task.username
+      });
+      setTasks(prev => prev.map(t => t.taskId === task.taskId ? { ...t, taskStatus: newStatus } : t));
+    } catch { }
+  };
+
+  const deleteTask = async (task) => {
+    if (!window.confirm(`Delete "${task.title}"?`)) return;
+    try {
+      await api.delete(`/project/task/${task.taskId}`);
+      setTasks(prev => prev.filter(t => t.taskId !== task.taskId));
+    } catch { alert('Cannot delete — task may have subtasks.'); }
+  };
+
+  const filtered = tasks.filter(t => {
+    const matchSearch = t.title?.toLowerCase().includes(search.toLowerCase()) ||
+      t.username?.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === 'ALL' || t.taskStatus === statusFilter;
+    return matchSearch && matchStatus;
+  });
+
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  const allSelected = paginated.length > 0 && paginated.every(t => selected.has(t.taskId));
+  const toggleAll = () => {
+    if (allSelected) setSelected(p => { const n = new Set(p); paginated.forEach(t => n.delete(t.taskId)); return n; });
+    else setSelected(p => { const n = new Set(p); paginated.forEach(t => n.add(t.taskId)); return n; });
+  };
+  const toggleRow = (id) => setSelected(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
+  const counts = {};
+  Object.keys(STATUS_META).forEach(k => { counts[k] = tasks.filter(t => t.taskStatus === k).length; });
+
+  return (
+    <div className="dashboard-layout">
       <EmpSidebarTopbar />
-      
-      <div className="tasks-main-content">
-        <div className="tasks-header">
-          <div className="tasks-title">
-            <h1>Tasks</h1>
-            <span className="tasks-count">({tasks.length} tasks)</span>
+      <div className="tv-main">
+
+        {/* Header */}
+        <div className="tv-page-header">
+          <div>
+            <h1 className="tv-page-title">My Tasks</h1>
+            <p className="tv-page-sub">{tasks.length} tasks assigned to you</p>
           </div>
-          <div className="tasks-actions">
-            <button className="filter-btn">Filter</button>
-            <button className="add-task-btn">Add Task</button>
-          </div>
+          <button className="tv-refresh-btn" onClick={fetchTasks}>
+            <FiRefreshCw size={14} className={loading ? 'tv-spin' : ''} />
+          </button>
         </div>
-        
-        <div className="tasks-stats">
-          <div className="stat-card todo">
-            <div className="stat-number">{todoCount}</div>
-            <div className="stat-label">To do</div>
-          </div>
-          <div className="stat-card completed">
-            <div className="stat-number">{completedCount}</div>
-            <div className="stat-label">Tasks completed</div>
-          </div>
-          <div className="stat-card in-review">
-            <div className="stat-number">{inReviewCount}</div>
-            <div className="stat-label">In Review</div>
-          </div>
-          <div className="stat-card blocker">
-            <div className="stat-number">{blockerCount}</div>
-            <div className="stat-label">Blocker</div>
-          </div>
+
+        {/* Stats */}
+        <div className="tv-stats">
+          {Object.entries(STATUS_META).map(([k, v]) => (
+            <button key={k}
+              className={`tv-stat-card ${statusFilter === k ? 'active' : ''}`}
+              style={{ '--accent': v.color, '--accent-bg': v.bg }}
+              onClick={() => { setStatusFilter(statusFilter === k ? 'ALL' : k); setPage(1); }}>
+              <span className="tv-stat-num">{counts[k] || 0}</span>
+              <span className="tv-stat-label">{v.label}</span>
+            </button>
+          ))}
         </div>
-        
-        <div className="tasks-table-container">
-          <table className="tasks-table">
+
+        {/* Toolbar */}
+        <div className="tv-toolbar">
+          <div className="tv-search-wrap">
+            <FiSearch size={13} className="tv-search-icon" />
+            <input className="tv-search" placeholder="Search work…"
+              value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+            {search && <FiX size={12} className="tv-search-clear" onClick={() => setSearch('')} />}
+          </div>
+          <button className={`tv-filter-btn ${showFilter ? 'active' : ''}`}
+            onClick={() => setShowFilter(o => !o)}>
+            <FiFilter size={13} /> Filter
+            {statusFilter !== 'ALL' && <span className="tv-filter-badge">1</span>}
+          </button>
+          {selected.size > 0 && (
+            <div className="tv-bulk-bar">
+              <span>{selected.size} selected</span>
+              <button onClick={() => setSelected(new Set())}>Clear</button>
+            </div>
+          )}
+          <span className="tv-count-right">{filtered.length} of {tasks.length}</span>
+        </div>
+
+        {showFilter && (
+          <div className="tv-filter-bar">
+            <span className="tv-filter-label">STATUS:</span>
+            {['ALL', ...Object.keys(STATUS_META)].map(k => (
+              <button key={k} className={`tv-filter-chip ${statusFilter === k ? 'active' : ''}`}
+                onClick={() => { setStatusFilter(k); setPage(1); }}>
+                {k === 'ALL' ? 'All' : STATUS_META[k].label}
+              </button>
+            ))}
+            {statusFilter !== 'ALL' && (
+              <button className="tv-filter-clear" onClick={() => setStatusFilter('ALL')}>
+                <FiX size={11} /> Clear
+              </button>
+            )}
+          </div>
+        )}
+
+        {error && <div className="tv-error"><FiAlertCircle size={14} /> {error}</div>}
+
+        {/* Table — overflow visible so dropdowns escape */}
+        <div className="tv-table-wrap">
+          <table className="tv-table">
             <thead>
               <tr>
-                <th>Task Details</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th>Priority</th>
-                <th>Assigned by</th>
-                <th>Actions</th>
+                <th className="tv-th-check">
+                  <button className="tv-checkbox" onClick={toggleAll}>
+                    {allSelected ? <FiCheckSquare size={14} color="#2563eb" /> : <FiSquare size={14} />}
+                  </button>
+                </th>
+                <th className="tv-th-work">Work</th>
+                <th className="tv-th-assignee">Assignee</th>
+                <th className="tv-th-project">Project</th>
+                <th className="tv-th-priority">Priority</th>
+                <th className="tv-th-status">Status</th>
+                <th className="tv-th-due">Due date</th>
+                <th className="tv-th-actions"></th>
               </tr>
             </thead>
             <tbody>
-              {currentTasks.map(task => {
-                const priorityDisplay = getPriorityDisplay(task.priority);
-                return (
-                  <tr key={task.id}>
-                    <td className="task-details">
-                      <div className="project-name">{task.projectName}</div>
-                      <div className="task-name">{task.taskName}</div>
-                    </td>
-                    <td>
-                      <span 
-                        className="status-badge" 
-                        style={{ backgroundColor: getStatusColor(task.status) }}
-                      >
-                        {task.status}
-                      </span>
-                    </td>
-                    <td className="task-date">{task.date}</td>
-                    <td>
-                      <span 
-                        className="priority-arrow" 
-                        title={priorityDisplay.label}
-                        style={{ color: priorityDisplay.color }}
-                      >
-                        {priorityDisplay.symbol}
-                      </span>
-                    </td>
-                    <td className="assigned-by">{task.assignedBy}</td>
-                    <td className="actions">
-                      <button className="action-btn view-btn">View</button>
-                      <button className="action-btn edit-btn">Edit</button>
-                    </td>
-                  </tr>
-                );
-              })}
+              {loading ? (
+                <tr><td colSpan={8}><div className="tv-loading">Loading tasks…</div></td></tr>
+              ) : paginated.length === 0 ? (
+                <tr><td colSpan={8}>
+                  <div className="tv-empty">
+                    <FiCheckSquare size={38} />
+                    <p>{search ? `No tasks match "${search}"` : 'No tasks found.'}</p>
+                  </div>
+                </td></tr>
+              ) : (
+                paginated.map(task => {
+                  const sm = STATUS_META[task.taskStatus] || STATUS_META.NOT_STARTED;
+                  const pri = priorities[task.taskId] || 'MEDIUM';
+                  const isChecked = selected.has(task.taskId);
+                  const overdue = task.deadLine && new Date(task.deadLine) < new Date() && task.taskStatus !== 'COMPLETED';
+
+                  return (
+                    <tr key={task.taskId} className={`tv-row ${isChecked ? 'checked' : ''}`}>
+                      <td className="tv-td-check">
+                        <button className="tv-checkbox" onClick={() => toggleRow(task.taskId)}>
+                          {isChecked ? <FiCheckSquare size={14} color="#2563eb" /> : <FiSquare size={14} />}
+                        </button>
+                      </td>
+                      <td className="tv-td-work">
+                        <div className="tv-task-id">TASK-{task.taskId}</div>
+                        <div className="tv-task-title"
+                          onClick={() => navigate(`/ProjectDetails/${task.projectId}`)}>
+                          {task.title}
+                        </div>
+                        {task.description && <div className="tv-task-subdesc">{task.description}</div>}
+                      </td>
+                      <td className="tv-td-assignee">
+                        <div className="tv-assignee-cell">
+                          <Avatar name={task.username} size={24} />
+                          <span>{task.username}</span>
+                        </div>
+                      </td>
+                      <td className="tv-td-project">
+                        <span className="tv-proj-chip"
+                          onClick={() => navigate(`/ProjectDetails/${task.projectId}`)}>
+                          <FiLayers size={10} /> P-{task.projectId}
+                        </span>
+                      </td>
+                      <td className="tv-td-priority">
+                        <PriorityDropdown value={pri}
+                          onChange={v => setPriorities(p => ({ ...p, [task.taskId]: v }))} />
+                      </td>
+                      <td className="tv-td-status">
+                        <div className="tv-status-wrap">
+                          <select className="tv-status-select" value={task.taskStatus}
+                            style={{ color: sm.color, background: sm.bg, borderColor: sm.border }}
+                            onChange={e => updateStatus(task, e.target.value)}>
+                            {Object.entries(STATUS_META).map(([k, v]) => (
+                              <option key={k} value={k}>{v.label}</option>
+                            ))}
+                          </select>
+                          <FiChevronDown size={10} className="tv-status-arrow" style={{ color: sm.color }} />
+                        </div>
+                      </td>
+                      <td className="tv-td-due">
+                        {task.deadLine
+                          ? <span className={`tv-due-val ${overdue ? 'overdue' : ''}`}>{fmt(task.deadLine)}</span>
+                          : <span className="tv-due-none">None</span>}
+                      </td>
+                      <td className="tv-td-actions">
+                        <RowMenu task={task}
+                          onView={t => navigate(`/ProjectDetails/${t.projectId}`)}
+                          onDelete={deleteTask} />
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
-        
-        <div className="pagination">
-          <button 
-            className="pagination-btn" 
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </button>
-          <div className="page-numbers">
-            {[...Array(totalPages)].map((_, index) => (
-              <button 
-                key={index} 
-                className={`page-number ${currentPage === index + 1 ? 'active' : ''}`}
-                onClick={() => handlePageChange(index + 1)}
-              >
-                {index + 1}
-              </button>
-            ))}
+
+        {totalPages > 1 && (
+          <div className="tv-pagination">
+            <span className="tv-pag-info">{(page - 1) * PER_PAGE + 1}–{Math.min(page * PER_PAGE, filtered.length)} of {filtered.length}</span>
+            <div className="tv-pag-pages">
+              <button className="tv-pag-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)}>‹</button>
+              {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                const p = totalPages <= 7 ? i + 1 : page <= 4 ? i + 1 : page >= totalPages - 3 ? totalPages - 6 + i : page - 3 + i;
+                return <button key={p} className={`tv-pag-btn ${page === p ? 'active' : ''}`} onClick={() => setPage(p)}>{p}</button>;
+              })}
+              <button className="tv-pag-btn" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>›</button>
+            </div>
           </div>
-          <button 
-            className="pagination-btn" 
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
-        </div>
+        )}
+        <div className="tv-footer">{filtered.length} of {tasks.length} tasks shown</div>
       </div>
     </div>
   );
-};
-
-export default TasksView;
+}

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import EmpSidebarTopbar from './EmpSidebarTopbar';
 import './EmpLeaveManagement.css';
@@ -104,10 +103,12 @@ const EmpLeaveManagement = () => {
       return;
     }
 
+    const toDateArray = (dateStr) => dateStr.split('-').map(Number);
+
     const payload = {
       leaveType: form.leaveType,
-      startDate: form.startDate,
-      endDate: form.endDate,
+      startDate: toDateArray(form.startDate),
+      endDate: toDateArray(form.endDate),
       reason: form.reason,
     };
 

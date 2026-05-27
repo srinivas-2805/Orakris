@@ -1,0 +1,335 @@
+/* ══════════════════════════════════
+   CertificateUpload.css
+══════════════════════════════════ */
+
+.cert-wrapper {
+    padding: 24px;
+    background: #f5f7fa;
+    min-height: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cert-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+/* ── Toast ── */
+.cert-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: cert-slide-in 0.2s ease;
+}
+
+@keyframes cert-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cert-toast--success {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.cert-toast--error {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.cert-toast-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    opacity: 0.7;
+    padding: 0;
+}
+
+.cert-toast-close:hover {
+    opacity: 1;
+}
+
+/* ── Page header ── */
+.cert-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.cert-header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1a2a6c, #4fc3f7);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cert-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a2a6c;
+    margin: 0 0 2px;
+}
+
+.cert-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+}
+
+/* ── Form card ── */
+.cert-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Section title ── */
+.cert-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a2a6c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f3f4f6;
+}
+
+/* ── Field grid ── */
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.cert-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cert-field--full {
+    grid-column: 1 / -1;
+}
+
+.cert-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.cert-required {
+    color: #ef4444;
+    margin-left: 2px;
+}
+
+.cert-field input,
+.cert-field select,
+.cert-field textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #111827;
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+
+.cert-field input:focus,
+.cert-field select:focus,
+.cert-field textarea:focus {
+    border-color: #1a2a6c;
+    box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.08);
+    background: white;
+}
+
+.cert-field textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* ── Drop zone ── */
+.cert-dropzone {
+    border: 2px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: #fafafa;
+}
+
+.cert-dropzone:hover {
+    border-color: #1a2a6c;
+    background: #f0f4ff;
+}
+
+.cert-dropzone--has-file {
+    border-color: #1a2a6c;
+    background: #f0f4ff;
+    cursor: default;
+}
+
+.cert-dropzone-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #9ca3af;
+}
+
+.cert-dropzone-empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.cert-dropzone-hint {
+    font-size: 12px !important;
+    color: #d1d5db !important;
+}
+
+.cert-browse {
+    color: #1a2a6c;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* ── File info row ── */
+.cert-file-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1a2a6c;
+    font-size: 14px;
+    font-weight: 500;
+    justify-content: center;
+}
+
+.cert-file-name {
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cert-file-size {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.cert-file-remove {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: #fee2e2;
+    color: #ef4444;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+
+.cert-file-remove:hover {
+    background: #fca5a5;
+}
+
+/* ── Action buttons ── */
+.cert-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.cert-btn-reset {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+}
+
+.cert-btn-reset:hover {
+    background: #f9fafb;
+}
+
+.cert-btn-reset:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cert-btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: none;
+    background: #1a2a6c;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+}
+
+.cert-btn-submit:hover {
+    background: #2c3e80;
+}
+
+.cert-btn-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+    .cert-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cert-field--full {
+        grid-column: 1;
+    }
+}

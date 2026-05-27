@@ -45,7 +45,6 @@ const LoginPage = () => {
       console.log('Response data:', response.data);
       console.log('Response status:', response.status);
 
-
       // Check if response is successful
       if (response.status === 200 && response.data) {
         const { token, type, username, role } = response.data;
@@ -56,7 +55,7 @@ const LoginPage = () => {
         localStorage.setItem('authToken', token);
         localStorage.setItem('tokenType', type);
         localStorage.setItem('username', username);
-        localStorage.setItem('role', role); // Changed from 'userRole' to 'role'
+        localStorage.setItem('role', role);
 
         console.log('Stored in localStorage, checking role for navigation...');
 
@@ -66,7 +65,7 @@ const LoginPage = () => {
           navigate('/HrDashboard');
         } else if (role === 'USER') {
           console.log('User role detected, navigating to Employee Dashboard');
-          navigate('/EmpDashboard'); // Changed from '/Employee/EmpDashboard' to '/EmpDashboard'
+          navigate('/EmpDashboard');
         } else {
           console.log('Unknown role, defaulting to Employee Dashboard');
           navigate('/EmpDashboard');

@@ -29,8 +29,8 @@ const Dashboard = () => {
   const fetchUserStats = async () => {
     try {
       const [allRes, activeRes] = await Promise.all([
-        api.get('/api/admin/users'),
-        api.get('/api/admin/users/active'),
+        api.get('/admin/users'),
+        api.get('/admin/users/active'),
       ]);
       setTotalEmployees(allRes.data.length);
       setActiveUsers(activeRes.data.length);

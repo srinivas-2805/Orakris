@@ -1,0 +1,783 @@
+/* ProjectDetails.css — redesigned */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+.pdet-main {
+    flex: 1;
+    margin-left: 260px;
+    padding: 0;
+    padding-top: 80px;
+    background: #f8fafc;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Header ── */
+.pdet-header {
+    padding: 24px 32px 0;
+}
+
+.pdet-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #64748b;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+    margin-bottom: 16px;
+    transition: color 0.15s;
+}
+
+.pdet-back:hover {
+    color: #1e293b;
+}
+
+.pdet-banner {
+    background: #fff;
+    border: 1px solid #e8ecf0;
+    border-radius: 14px;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 0;
+}
+
+.pdet-banner-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pdet-banner-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #1a2a6c, #2563eb);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.pdet-banner-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.pdet-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.3px;
+}
+
+.pdet-code {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-family: monospace;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.pdet-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.pdet-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.pdet-meta-row span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: #94a3b8;
+}
+
+.pdet-banner-stats {
+    display: flex;
+    gap: 24px;
+    flex-shrink: 0;
+}
+
+.pdet-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.pdet-stat-num {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e293b;
+    letter-spacing: -0.5px;
+    line-height: 1;
+}
+
+.pdet-stat-num.blue {
+    color: #2563eb;
+}
+
+.pdet-stat-num.green {
+    color: #10b981;
+}
+
+.pdet-stat-label {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+/* ── Body ── */
+.pdet-body {
+    padding: 20px 32px 40px;
+}
+
+.pdet-section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.pdet-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.pdet-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.pdet-add-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.pdet-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #dc2626;
+    font-size: 0.875rem;
+    margin-bottom: 12px;
+}
+
+.pdet-loading {
+    text-align: center;
+    padding: 48px;
+    color: #94a3b8;
+}
+
+.pdet-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #e8ecf0;
+    border-radius: 12px;
+}
+
+/* ── Task list ── */
+.pdet-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pdet-task {
+    background: #fff;
+    border: 1px solid #e8ecf0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.pdet-task:hover {
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+}
+
+.pdet-task.open {
+    border-color: #bfdbfe;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+}
+
+.pdet-task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.pdet-task-expand {
+    color: #94a3b8;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+}
+
+.pdet-task.open .pdet-task-expand {
+    color: #2563eb;
+}
+
+.pdet-task-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.pdet-task-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pdet-task-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.pdet-task-subdesc {
+    font-size: 0.78rem;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdet-task-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.pdet-due-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.pdet-status-pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* context menu */
+.pdet-menu-wrap {
+    position: relative;
+}
+
+.pdet-menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #94a3b8;
+    padding: 4px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    transition: background 0.15s, color 0.15s;
+}
+
+.pdet-menu-btn:hover {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.pdet-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    z-index: 50;
+    min-width: 120px;
+    overflow: hidden;
+}
+
+.pdet-dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.83rem;
+    color: #374151;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+    text-align: left;
+}
+
+.pdet-dropdown button:hover {
+    background: #f8fafc;
+}
+
+.pdet-dropdown button.danger {
+    color: #dc2626;
+}
+
+.pdet-dropdown button.danger:hover {
+    background: #fef2f2;
+}
+
+/* ── Expanded panel ── */
+.pdet-task-panel {
+    border-top: 1px solid #f1f5f9;
+    background: #fafbfc;
+}
+
+.pdet-panel-tabs {
+    display: flex;
+    padding: 0 16px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #fff;
+}
+
+.pdet-ptab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+    margin-bottom: -1px;
+}
+
+.pdet-ptab:hover {
+    color: #1e293b;
+}
+
+.pdet-ptab.active {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+    font-weight: 600;
+}
+
+.pdet-ptab-count {
+    background: #f1f5f9;
+    border-radius: 20px;
+    padding: 1px 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.pdet-ptab.active .pdet-ptab-count {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+/* ── Subtasks ── */
+.pdet-subtask-list {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pdet-sub-empty {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    text-align: center;
+    padding: 12px 0;
+    margin: 0;
+}
+
+.pdet-subtask-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    transition: border-color 0.15s;
+}
+
+.pdet-subtask-row:hover {
+    border-color: #e2e8f0;
+}
+
+.pdet-sub-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pdet-sub-title {
+    flex: 1;
+    font-size: 0.85rem;
+    min-width: 0;
+}
+
+.pdet-sub-pill {
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.pdet-sub-due {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.pdet-sub-btn {
+    background: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 4px 5px;
+    cursor: pointer;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+
+.pdet-sub-btn:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.pdet-sub-btn.danger:hover {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.pdet-add-sub-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    background: none;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    margin-top: 2px;
+}
+
+.pdet-add-sub-btn:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+/* ── Comments ── */
+.pdet-comments {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pdet-comment-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.pdet-comment-bubble {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+.pdet-comment-user {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1e293b;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.pdet-comment-text {
+    font-size: 0.83rem;
+    color: #475569;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.pdet-comment-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.pdet-comment-input {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fff;
+}
+
+.pdet-comment-input:focus {
+    border-color: #2563eb;
+}
+
+.pdet-send-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+
+.pdet-send-btn:hover {
+    background: #1d4ed8;
+}
+
+/* ── Modals ── */
+.pdet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.pdet-modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+
+.pdet-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.pdet-modal-head h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.pdet-modal-head button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #94a3b8;
+    font-size: 1.1rem;
+    padding: 2px;
+    transition: color 0.15s;
+}
+
+.pdet-modal-head button:hover {
+    color: #475569;
+}
+
+.pdet-modal-body {
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pdet-mfield {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.pdet-mfield label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #374151;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pdet-mfield input,
+.pdet-mfield select,
+.pdet-mfield textarea {
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+    color: #1e293b;
+}
+
+.pdet-mfield input:focus,
+.pdet-mfield select:focus,
+.pdet-mfield textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.pdet-mfield-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.pdet-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.pdet-primary-btn {
+    padding: 9px 20px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+}
+
+.pdet-primary-btn:hover {
+    background: #1d4ed8;
+}
+
+.pdet-ghost-btn {
+    padding: 9px 18px;
+    background: transparent;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+}
+
+.pdet-ghost-btn:hover {
+    background: #f8fafc;
+}

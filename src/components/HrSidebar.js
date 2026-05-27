@@ -14,7 +14,9 @@ import {
   FiTrendingUp,
   FiSettings,
   FiHelpCircle,
-  FiLogOut
+  FiLogOut,
+  FiLayers,
+  FiCheckSquare
 } from 'react-icons/fi';
 import './HrDashboard.css';
 
@@ -86,6 +88,22 @@ const HrSidebar = ({ pageTitle, breadcrumb, children }) => {
             >
               <span className="nav-icon"><FiCalendar /></span>
               <span>Time Off</span>
+            </li>
+
+            <li
+              className={`nav-item ${isActive('/hr/projects') ? 'active' : ''}`}
+              onClick={() => navigate('/hr/projects')}
+            >
+              <span className="nav-icon"><FiLayers /></span>
+              <span>Projects</span>
+            </li>
+
+            <li
+              className={`nav-item ${isActive('/hr/tasks') ? 'active' : ''}`}
+              onClick={() => navigate('/hr/tasks')}
+            >
+              <span className="nav-icon"><FiCheckSquare /></span>
+              <span>Tasks</span>
             </li>
 
             {/* Hire Section */}
@@ -171,11 +189,45 @@ const HrSidebar = ({ pageTitle, breadcrumb, children }) => {
               <span className="notification-dot"></span>
               🔔
             </div>
-            <div className="profile-section" onClick={toggleProfileDropdown}>
-              <div className="avatar">AU</div>
+            <div
+              className="profile-section"
+              onClick={toggleProfileDropdown}
+            >
+
+              <div className="avatar">
+
+                {
+                  (
+                    localStorage.getItem('username')
+                    || 'U'
+                  )
+                    .charAt(0)
+                    .toUpperCase()
+                }
+
+              </div>
+
               <div className="user-details">
-                <div className="user-name">Admin User</div>
-                <div className="user-role">Administrator</div>
+
+                <div className="user-name">
+
+                  {
+                    localStorage.getItem('username')
+                    || 'User'
+                  }
+
+                </div>
+
+                <div className="user-role">
+
+                  {
+                    localStorage.getItem('role')
+                      ?.replace('ROLE_', '')
+                    || 'Employee'
+                  }
+
+                </div>
+
               </div>
               {showProfileDropdown && (
                 <div className="profile-dropdown">

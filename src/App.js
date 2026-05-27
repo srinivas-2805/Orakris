@@ -11,6 +11,12 @@ import HrLeaveApprovals from './components/HrLeaveApprovals';
 import HrAllLeaves from './components/HrAllLeaves';
 import HrTeams from './components/HrTeams';
 import ProfilePage from './components/ProfilePage';
+import CertificateUpload from './components/Employee/CertificateUpload';
+import ViewEmployeeProfile from './components/ViewEmployeeProfile';
+import HrProjectManagement from './components/HrProjectManagement';
+import ProjectDetails from './components/Employee/ProjectDetails';
+import HrProductDetail from './components/HrProductDetail';
+import HrTasksView from './components/HrTasksView';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -69,6 +75,16 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+
+            path="/hr/employee/:id"
+            element={
+              <ProtectedRoute>
+                <ViewEmployeeProfile />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/hr/teams"
             element={
@@ -94,6 +110,15 @@ function App() {
             }
           />
 
+          <Route
+            path="/certificate"
+            element={
+              <ProtectedRoute>
+                <CertificateUpload />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/" element={<RoleBasedRedirect />} />
           <Route
             path="/EmpLeaveManagement"
@@ -105,7 +130,32 @@ function App() {
           />
           <Route path="/TasksView" element={<TasksView />} />
           <Route path="/ProjectDashboard" element={<ProjectDashboard />} />
+          <Route path="/ProjectDetails/:projectId" element={<ProtectedRoute><ProjectDetails /></ProtectedRoute>} />
           <Route path="/EmployeeProfile" element={<EmployeeProfile />} />
+          <Route
+            path="/hr/projects"
+            element={
+              <ProtectedRoute>
+                <HrProjectManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hr/products/:productId"
+            element={
+              <ProtectedRoute>
+                <HrProductDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hr/tasks"
+            element={
+              <ProtectedRoute>
+                <HrTasksView />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </div>
     </Router>

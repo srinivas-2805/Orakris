@@ -282,27 +282,43 @@
     color: #92400e;
 }
 
-/* Back Button */
-.back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
 
-    padding: 8px 16px;
-    background-color: #fff;
-    color: #1a2a6c;
-    border: 1.5px solid #1a2a6c;
-    border-radius: 6px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    margin-bottom: 10px;
+.search-back-btn {
+
+    width: 46px;
+
+    height: 46px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: linear-gradient(180deg,
+            #1a2a6c,
+            #2c3e50);
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 20px;
+
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
+
+    flex-shrink: 0;
+
+    transition: 0.2s ease;
 }
 
-.back-btn:hover {
-    background-color: #1a2a6c;
-    color: #fff;
+.search-back-btn:hover {
+
+    opacity: 0.92;
+
+    transform: translateY(-1px);
 }
 
 /* Responsive */
@@ -834,4 +850,248 @@
     color: #1e1b4b;
 
     margin-top: 0;
+}
+
+.approval-radio-group {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    margin-left: auto;
+}
+
+.approval-radio {
+
+    position: relative;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 170px;
+
+    height: 42px;
+
+    padding: 0 20px 0 48px;
+
+    border-radius: 999px;
+
+    background: linear-gradient(135deg,
+            #1e3a8a 0%,
+            #2563eb 45%,
+            #1e40af 100%);
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+    transition: all 0.3s ease;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: white;
+
+    border: none;
+
+    box-shadow:
+        0 6px 16px rgba(37, 99, 235, 0.28);
+}
+
+.approval-radio input {
+
+    display: none;
+}
+
+.approval-radio span {
+
+    position: relative;
+
+    z-index: 2;
+
+    white-space: nowrap;
+
+    color: white;
+}
+
+.approval-radio::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 4px;
+
+    left: 5px;
+
+    width: 30px;
+
+    height: 30px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(135deg,
+            #ffffff,
+            #e5e7eb);
+
+    transition: all 0.3s ease;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.approval-radio.active span {
+
+    color: white;
+}
+
+.approval-radio:not(.active) span {
+
+    color: rgba(255, 255, 255, 0.92);
+}
+
+/* ACTIVE STATE */
+
+.approval-radio.active {
+
+    background: linear-gradient(135deg,
+            #0f172a 0%,
+            #1e3a8a 50%,
+            #2563eb 100%);
+
+    padding: 0 48px 0 20px;
+
+    box-shadow:
+        0 8px 18px rgba(30, 58, 138, 0.35);
+}
+
+.approval-radio.active::before {
+
+    left: calc(100% - 35px);
+
+    background: linear-gradient(135deg,
+            #ffffff,
+            #dbeafe);
+}
+
+.approval-radio:hover {
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 6px 16px rgba(26, 42, 108, 0.35);
+}
+
+.approve-btn {
+
+    border: none;
+
+    background: linear-gradient(180deg,
+            #1a2a6c,
+            #2c3e50);
+
+    color: white;
+
+    padding: 10px 18px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.approve-btn:hover {
+
+    opacity: 0.92;
+}
+
+
+.approval-radio-group {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+}
+
+.approval-radio {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #374151;
+}
+
+.approval-radio input {
+
+    cursor: pointer;
+}
+
+.leave-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 18px;
+}
+
+.approval-filter-group {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+    margin-left: 10px;
+}
+
+
+.search-container {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    max-width: 520px;
+
+    position: relative;
+}
+
+.search-input {
+
+    flex: 1;
+}
+
+.search-input {
+
+    width: 100%;
+
+    padding: 12px 58px 12px 16px;
 }

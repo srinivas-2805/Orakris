@@ -75,7 +75,7 @@ const ProfilePage = () => {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const res = await api.get('/api/user/profile');
+                const res = await api.get('/user/profile');
                 setProfile(res.data);
                 setFormData(res.data);
             } catch (err) {
@@ -140,7 +140,7 @@ const ProfilePage = () => {
                 return;
             }
 
-            await api.put('/api/user/update', payload);
+            await api.put('/user/update', payload);
 
             /* Merge changes into committed profile */
             const updated = { ...profile, ...payload };
