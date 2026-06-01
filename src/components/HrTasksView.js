@@ -9,6 +9,7 @@ import {
     FiCalendar, FiFolder, FiFilter, FiUsers
 } from 'react-icons/fi';
 import HrSidebar from './HrSidebar';
+import TaskDetailsPanel from './TaskDetailsPanel';
 import './HrTasksView.css';
 
 const api = axios.create({ baseURL: process.env.REACT_APP_BASE_URL });
@@ -81,38 +82,40 @@ function FixedDropdown({ anchorRef, open, children, minWidth = 160 }) {
     );
 }
 
-function RowMenu({ task, onEdit, onDelete }) {
+function RowMenu({ task, onView, onEdit, onDelete }) {
     const [open, setOpen] = useState(false);
     const btnRef = useRef(null);
-    const dropRef = useRef(null);
+    const wrapRef = useRef(null);
 
     useEffect(() => {
         const h = (e) => {
-            // Don't close if clicking inside the dropdown itself
-            if (dropRef.current?.contains(e.target)) return;
-            if (!btnRef.current?.contains(e.target)) setOpen(false);
+            if (wrapRef.current && !wrapRef.current.contains(e.target) &&
+                !btnRef.current?.contains(e.target)) {
+                setOpen(false);
+            }
         };
         document.addEventListener('mousedown', h);
         return () => document.removeEventListener('mousedown', h);
     }, []);
 
     return (
-        <div style={{ position: 'relative' }}>
+        <div ref={wrapRef} style={{ position: 'relative' }}>
             <button ref={btnRef} className="htv2-row-menu-btn"
                 onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}>
                 <FiMoreHorizontal size={14} />
             </button>
-            {open && (
-                <div ref={dropRef} className="htv2-inline-dropdown">
-                    <button className="htv2-dd-item" onClick={(e) => { e.stopPropagation(); onEdit(task); setOpen(false); }}>
-                        <FiEdit2 size={13} /> Edit task
-                    </button>
-                    <div className="htv2-dd-divider" />
-                    <button className="htv2-dd-item danger" onClick={(e) => { e.stopPropagation(); onDelete(task); setOpen(false); }}>
-                        <FiTrash2 size={13} /> Delete task
-                    </button>
-                </div>
-            )}
+            <FixedDropdown anchorRef={btnRef} open={open} minWidth={150}>
+                <button className="htv2-dd-item" onClick={(e) => { e.stopPropagation(); onView(task); setOpen(false); }}>
+                    <FiEye size={13} /> View details
+                </button>
+                <button className="htv2-dd-item" onClick={(e) => { e.stopPropagation(); onEdit(task); setOpen(false); }}>
+                    <FiEdit2 size={13} /> Edit task
+                </button>
+                <div className="htv2-dd-divider" />
+                <button className="htv2-dd-item danger" onClick={(e) => { e.stopPropagation(); onDelete(task); setOpen(false); }}>
+                    <FiTrash2 size={13} /> Delete task
+                </button>
+            </FixedDropdown>
         </div>
     );
 }
@@ -164,7 +167,7 @@ function UserPicker({ value, users, onChange }) {
 }
 
 // ── User Row inside a project ─────────────────────────────────────────────────
-function UserTaskRow({ username, tasks, onEdit, onDelete, onStatusChange, priorities, onPriorityChange, selected, onToggleRow, statusFilter, search }) {
+function UserTaskRow({ username, tasks, onView, onEdit, onDelete, onStatusChange, priorities, onPriorityChange, selected, onToggleRow, statusFilter, search }) {
     const [collapsed, setCollapsed] = useState(false);
     const navigate = useNavigate();
 
@@ -241,7 +244,7 @@ function UserTaskRow({ username, tasks, onEdit, onDelete, onStatusChange, priori
                                         </span>
                                         : <span className="htv2-due-none">No due date</span>
                                     }
-                                    <RowMenu task={task} onEdit={onEdit} onDelete={onDelete} />
+                                    <RowMenu task={task} onView={onView} onEdit={onEdit} onDelete={onDelete} />
                                 </div>
                             </div>
                         );
@@ -253,7 +256,7 @@ function UserTaskRow({ username, tasks, onEdit, onDelete, onStatusChange, priori
 }
 
 // ── Project Group ─────────────────────────────────────────────────────────────
-function ProjectGroup({ project, tasks, colorScheme, onEdit, onDelete, onStatusChange, priorities, onPriorityChange, selected, onToggleRow, search, statusFilter }) {
+function ProjectGroup({ project, tasks, colorScheme, onView, onEdit, onDelete, onStatusChange, priorities, onPriorityChange, selected, onToggleRow, search, statusFilter }) {
     const [collapsed, setCollapsed] = useState(false);
     const navigate = useNavigate();
 
@@ -288,7 +291,8 @@ function ProjectGroup({ project, tasks, colorScheme, onEdit, onDelete, onStatusC
                     </div>
                     <div className="htv2-group-info">
                         <span className="htv2-group-name"
-                            onClick={() => navigate(`/hr/products/${project.id}`)}>
+                            onClick={() => project.productId ? navigate(`/hr/products/${project.productId}`) : null}
+                            style={!project.productId ? { cursor: 'default', textDecoration: 'none' } : {}}>
                             {project.projectName}
                         </span>
                         <span className="htv2-group-code">{project.projectCode}</span>
@@ -330,6 +334,7 @@ function ProjectGroup({ project, tasks, colorScheme, onEdit, onDelete, onStatusC
                                 key={username}
                                 username={username}
                                 tasks={userTasks}
+                                onView={onView}
                                 onEdit={onEdit}
                                 onDelete={onDelete}
                                 onStatusChange={onStatusChange}
@@ -368,6 +373,20 @@ export default function HrTasksView() {
     const [taskForm, setTaskForm] = useState(EMPTY_TASK);
     const [editingId, setEditingId] = useState(null);
     const [saving, setSaving] = useState(false);
+
+    const [selectedTaskForPanel, setSelectedTaskForPanel] = useState(null);
+    const currentUser = localStorage.getItem('username') || 'admin';
+    const [projectUsers, setProjectUsers] = useState([]);
+
+    useEffect(() => {
+        if (taskForm.projectId) {
+            api.get(`/project/${taskForm.projectId}/users`)
+                .then(r => setProjectUsers(r.data))
+                .catch(() => setProjectUsers([]));
+        } else {
+            setProjectUsers(allUsers);
+        }
+    }, [taskForm.projectId, allUsers]);
 
     const fetchAll = useCallback(async () => {
         setLoading(true);
@@ -527,7 +546,7 @@ export default function HrTasksView() {
                     </div>
                     <button className={`htv2-filter-btn ${showFilterBar ? 'active' : ''}`}
                         onClick={() => setShowFilterBar(o => !o)}>
-                        <FiFilter size={13} /> Filter
+                        <FiFilter size={13} />
                         {statusFilter !== 'ALL' && <span className="htv2-filter-badge">1</span>}
                     </button>
                     {selected.size > 0 && (
@@ -582,6 +601,7 @@ export default function HrTasksView() {
                                 project={project}
                                 tasks={tasksByProject[project.id] || []}
                                 colorScheme={PROJECT_COLORS[idx % PROJECT_COLORS.length]}
+                                onView={(task) => setSelectedTaskForPanel(task)}
                                 onEdit={openEdit}
                                 onDelete={deleteTask}
                                 onStatusChange={updateStatus}
@@ -628,7 +648,7 @@ export default function HrTasksView() {
                             </div>
                             <div className="htv2-field">
                                 <label>Assign To *</label>
-                                <UserPicker value={taskForm.username} users={allUsers}
+                                <UserPicker value={taskForm.username} users={taskForm.projectId ? projectUsers : allUsers}
                                     onChange={v => setTaskForm({ ...taskForm, username: v })} />
                             </div>
                             <div className="htv2-field-row">
@@ -654,6 +674,15 @@ export default function HrTasksView() {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {/* Task Details Panel */}
+            {selectedTaskForPanel && (
+                <TaskDetailsPanel
+                    task={selectedTaskForPanel}
+                    onClose={() => setSelectedTaskForPanel(null)}
+                    currentUser={currentUser}
+                />
             )}
         </HrSidebar>
     );

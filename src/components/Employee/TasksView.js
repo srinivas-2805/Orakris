@@ -8,6 +8,7 @@ import {
   FiRefreshCw, FiX, FiLayers
 } from 'react-icons/fi';
 import EmpSidebarTopbar from './EmpSidebarTopbar';
+import TaskDetailsPanel from '../TaskDetailsPanel';
 import './TasksView.css';
 
 const api = axios.create({ baseURL: process.env.REACT_APP_BASE_URL });
@@ -46,14 +47,13 @@ function Avatar({ name, size = 26 }) {
   );
 }
 
-// Dropdown that uses fixed positioning to escape overflow:hidden
 function FixedDropdown({ anchorRef, open, children, minWidth = 130 }) {
-  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const [pos, setPos] = useState({ top: 0, right: 0 });
 
   useEffect(() => {
     if (open && anchorRef.current) {
       const rect = anchorRef.current.getBoundingClientRect();
-      setPos({ top: rect.bottom + 4, left: rect.left });
+      setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
     }
   }, [open, anchorRef]);
 
@@ -62,7 +62,7 @@ function FixedDropdown({ anchorRef, open, children, minWidth = 130 }) {
   return (
     <div
       className="tv-fixed-dropdown"
-      style={{ top: pos.top, left: pos.left, minWidth }}
+      style={{ top: pos.top, right: pos.right, minWidth }}
     >
       {children}
     </div>
@@ -105,7 +105,7 @@ function PriorityDropdown({ value, onChange }) {
   );
 }
 
-function RowMenu({ task, onView, onDelete }) {
+function RowMenu({ task, onView, onViewTask, onDelete, userRole }) {
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
   const wrapRef = useRef(null);
@@ -125,14 +125,21 @@ function RowMenu({ task, onView, onDelete }) {
         onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}>
         <FiMoreHorizontal size={15} />
       </button>
-      <FixedDropdown anchorRef={btnRef} open={open} minWidth={150}>
+      <FixedDropdown anchorRef={btnRef} open={open} minWidth={170}>
+        <button className="tv-dd-item" onClick={() => { onViewTask(task); setOpen(false); }}>
+          <FiEye size={13} /> View task details
+        </button>
         <button className="tv-dd-item" onClick={() => { onView(task); setOpen(false); }}>
-          <FiEye size={13} /> View project
+          <FiLayers size={13} /> View project
         </button>
-        <div className="tv-dd-divider" />
-        <button className="tv-dd-item danger" onClick={() => { onDelete(task); setOpen(false); }}>
-          <FiTrash2 size={13} /> Delete
-        </button>
+        {(userRole === 'ADMIN' || userRole === 'SUPERADMIN') && (
+          <>
+            <div className="tv-dd-divider" />
+            <button className="tv-dd-item danger" onClick={() => { onDelete(task); setOpen(false); }}>
+              <FiTrash2 size={13} /> Delete
+            </button>
+          </>
+        )}
       </FixedDropdown>
     </div>
   );
@@ -149,6 +156,9 @@ export default function TasksView() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [priorities, setPriorities] = useState({});
   const [showFilter, setShowFilter] = useState(false);
+  const [selectedTaskForPanel, setSelectedTaskForPanel] = useState(null);
+  const currentUser = localStorage.getItem('username') || 'user';
+  const userRole = localStorage.getItem('role') || 'USER';
   const [page, setPage] = useState(1);
   const PER_PAGE = 25;
 
@@ -320,7 +330,7 @@ export default function TasksView() {
                       <td className="tv-td-work">
                         <div className="tv-task-id">TASK-{task.taskId}</div>
                         <div className="tv-task-title"
-                          onClick={() => navigate(`/ProjectDetails/${task.projectId}`)}>
+                          onClick={() => setSelectedTaskForPanel(task)}>
                           {task.title}
                         </div>
                         {task.description && <div className="tv-task-subdesc">{task.description}</div>}
@@ -342,16 +352,24 @@ export default function TasksView() {
                           onChange={v => setPriorities(p => ({ ...p, [task.taskId]: v }))} />
                       </td>
                       <td className="tv-td-status">
-                        <div className="tv-status-wrap">
-                          <select className="tv-status-select" value={task.taskStatus}
-                            style={{ color: sm.color, background: sm.bg, borderColor: sm.border }}
-                            onChange={e => updateStatus(task, e.target.value)}>
-                            {Object.entries(STATUS_META).map(([k, v]) => (
-                              <option key={k} value={k}>{v.label}</option>
-                            ))}
-                          </select>
-                          <FiChevronDown size={10} className="tv-status-arrow" style={{ color: sm.color }} />
-                        </div>
+                        {(userRole === 'ADMIN' || userRole === 'SUPERADMIN') ? (
+                          <div className="tv-status-wrap">
+                            <select className="tv-status-select" value={task.taskStatus}
+                              style={{ color: sm.color, background: sm.bg, borderColor: sm.border }}
+                              onChange={e => updateStatus(task, e.target.value)}>
+                              {Object.entries(STATUS_META).map(([k, v]) => (
+                                <option key={k} value={k}>{v.label}</option>
+                              ))}
+                            </select>
+                            <FiChevronDown size={10} className="tv-status-arrow" style={{ color: sm.color }} />
+                          </div>
+                        ) : (
+                          <div className="tv-status-wrap" style={{ cursor: 'default' }}>
+                            <div className="tv-status-select" style={{ color: sm.color, background: sm.bg, borderColor: sm.border, cursor: 'default' }}>
+                              {sm.label}
+                            </div>
+                          </div>
+                        )}
                       </td>
                       <td className="tv-td-due">
                         {task.deadLine
@@ -361,7 +379,9 @@ export default function TasksView() {
                       <td className="tv-td-actions">
                         <RowMenu task={task}
                           onView={t => navigate(`/ProjectDetails/${t.projectId}`)}
-                          onDelete={deleteTask} />
+                          onViewTask={t => setSelectedTaskForPanel(t)}
+                          onDelete={deleteTask}
+                          userRole={userRole} />
                       </td>
                     </tr>
                   );
@@ -385,6 +405,15 @@ export default function TasksView() {
           </div>
         )}
         <div className="tv-footer">{filtered.length} of {tasks.length} tasks shown</div>
+
+        {/* Task Details Panel */}
+        {selectedTaskForPanel && (
+          <TaskDetailsPanel
+            task={selectedTaskForPanel}
+            onClose={() => setSelectedTaskForPanel(null)}
+            currentUser={currentUser}
+          />
+        )}
       </div>
     </div>
   );

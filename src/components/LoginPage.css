@@ -109,7 +109,7 @@ body {
    does not slide under the Show/Hide button and get visually clipped. */
 .input-with-icon input {
   width: 100%;
-  padding: 15px 15px 15px 50px;
+  padding: 15px 15px 15px 50px !important;
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 1rem;
@@ -117,8 +117,8 @@ body {
 
 /* Extra right padding only on the password row that has the toggle button */
 .input-with-icon input[type="password"],
-.input-with-icon input[type="text"].password-field {
-  padding-right: 65px;
+.input-with-icon input[type="text"] {
+  padding-right: 65px !important;
 }
 
 .input-with-icon input:focus {
