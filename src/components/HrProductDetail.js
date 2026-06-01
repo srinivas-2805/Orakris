@@ -408,7 +408,7 @@ export default function HrProductDetail() {
                                     <input type="number" value={projectForm.budget} onChange={e => setProjectForm({ ...projectForm, budget: e.target.value })} /></div>
                                 <div className="ppd-field"><label>Status</label>
                                     <select value={projectForm.status} onChange={e => setProjectForm({ ...projectForm, status: e.target.value })}>
-                                        {['PLANNING', 'IN_PROGRESS', 'REVIEW', 'COMPLETED', 'ON_HOLD', 'CANCELLED'].map(s => <option key={s}>{s}</option>)}
+                                        {['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED', 'ARCHIVED'].map(s => <option key={s}>{s}</option>)}
                                     </select></div>
                             </div>
                             <div className="ppd-field"><label>Description</label>
