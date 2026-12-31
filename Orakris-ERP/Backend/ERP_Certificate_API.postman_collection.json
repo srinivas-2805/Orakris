@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "ERP Certificate Upload API",
+    "description": "API collection for uploading and managing employee certificates",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john.doe\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login to get JWT token. Copy the token from response and use it in Authorization header for other requests."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Certificate Upload",
+      "item": [
+        {
+          "name": "Upload Certificate (with file)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "Replace {{token}} with actual JWT token from login"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "certificateName",
+                  "value": "Bachelor of Science in Computer Science",
+                  "type": "text"
+                },
+                {
+                  "key": "certificateType",
+                  "value": "EDUCATIONAL",
+                  "type": "text",
+                  "description": "Values: EDUCATIONAL, PROFESSIONAL, TRAINING, EXPERIENCE, OTHER"
+                },
+                {
+                  "key": "issuingAuthority",
+                  "value": "ABC University",
+                  "type": "text"
+                },
+                {
+                  "key": "issueDate",
+                  "value": "2020-05-15",
+                  "type": "text",
+                  "description": "Format: YYYY-MM-DD"
+                },
+                {
+                  "key": "expiryDate",
+                  "value": "",
+                  "type": "text",
+                  "description": "Optional. Format: YYYY-MM-DD"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Select your certificate file (PDF, JPG, PNG, etc.)"
+                },
+                {
+                  "key": "remarks",
+                  "value": "Graduation certificate",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/upload",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "upload"]
+            },
+            "description": "Upload certificate with file. The employeeId is automatically taken from authenticated user."
+          }
+        },
+        {
+          "name": "Upload Professional Certificate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "certificateName",
+                  "value": "AWS Certified Solutions Architect",
+                  "type": "text"
+                },
+                {
+                  "key": "certificateType",
+                  "value": "PROFESSIONAL",
+                  "type": "text"
+                },
+                {
+                  "key": "issuingAuthority",
+                  "value": "Amazon Web Services",
+                  "type": "text"
+                },
+                {
+                  "key": "issueDate",
+                  "value": "2024-06-15",
+                  "type": "text"
+                },
+                {
+                  "key": "expiryDate",
+                  "value": "2027-06-15",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file"
+                },
+                {
+                  "key": "remarks",
+                  "value": "Professional certification",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/upload",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "upload"]
+            },
+            "description": "Example: Upload professional certification"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. View Certificates",
+      "item": [
+        {
+          "name": "Get My Certificates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/my-certificates",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "my-certificates"]
+            },
+            "description": "Get all certificates for logged-in employee"
+          }
+        },
+        {
+          "name": "Get My Educational Certificates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/my-certificates/educational",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "my-certificates", "educational"]
+            },
+            "description": "Get only educational certificates"
+          }
+        },
+        {
+          "name": "Get My Experience Certificates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/my-certificates/experience",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "my-certificates", "experience"]
+            },
+            "description": "Get only experience certificates"
+          }
+        },
+        {
+          "name": "Get Certificate Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/my-summary",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "my-summary"]
+            },
+            "description": "Get summary of all certificates"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Download Certificate",
+      "item": [
+        {
+          "name": "Download Certificate File",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/certificate/download/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "certificate", "download", "1"]
+            },
+            "description": "Download certificate file by certificate ID. Replace '1' with actual certificate ID."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. User Profile",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/user/profile",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "user", "profile"]
+            },
+            "description": "Get current user's profile details"
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newemail@example.com\",\n  \"phoneNumber\": \"9876543210\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/user/update",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "user", "update"]
+            },
+            "description": "Update current user's profile. Phone number must be exactly 10 digits."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": "your_jwt_token_here",
+      "type": "string"
+    }
+  ]
+}

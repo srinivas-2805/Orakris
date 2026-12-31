@@ -1,0 +1,24 @@
+Srinivas InternshipTrainingCertificate.pdf
+
+# Uploaded employee documents
+**/uploads/
+
+# Environment files
+.env
+**/.env
+
+# Build output and dependencies
+**/target/
+**/build/
+**/node_modules/
+
+# IDE and OS files
+.idea/
+.DS_Store
+
+# IDE and operating-system metadata
+.project
+.classpath
+.settings/
+.vscode/
+desktop.ini

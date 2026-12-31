@@ -1,0 +1,87 @@
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+
+.modal-container{
+    width:760px;
+    max-width:95%;
+    background:#fff;
+    border-radius:18px;
+    padding:35px;
+    box-shadow:0 25px 60px rgba(0,0,0,.2);
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.modal-header h2{
+    color:#1f3268;
+    margin:0;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group label{
+    margin-bottom:8px;
+    font-size:13px;
+    font-weight:700;
+    color:#2b3c5f;
+    text-transform:uppercase;
+}
+
+.form-group input,
+.form-group select{
+    height:48px;
+    border:1px solid #d8e1ef;
+    border-radius:12px;
+    padding:0 15px;
+    font-size:15px;
+}
+
+.checkbox-grid{
+    margin-top:25px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+}
+
+.checkbox-grid label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:500;
+    color:#444;
+}
+
+.modal-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    margin-top:30px;
+}

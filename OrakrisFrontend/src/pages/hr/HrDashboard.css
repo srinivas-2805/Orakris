@@ -1,0 +1,171 @@
+.dashboard-content{
+    padding:30px;
+    background:#f5f7fb;
+    min-height:100vh;
+}
+
+/* ==========================
+   STAT CARDS
+========================== */
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:22px;
+    margin-bottom:30px;
+}
+
+.stat-card{
+    background:#fff;
+    border-radius:18px;
+    padding:22px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    transition:.25s;
+}
+
+.stat-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 16px 30px rgba(0,0,0,.12);
+}
+
+.stat-icon{
+    width:60px;
+    height:60px;
+    border-radius:14px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#fff;
+    font-size:24px;
+}
+
+.blue{
+    background:#4361ee;
+}
+
+.green{
+    background:#10b981;
+}
+
+.orange{
+    background:#f59e0b;
+}
+
+.red{
+    background:#ef4444;
+}
+
+.purple{
+    background:#7c3aed;
+}
+
+.stat-card h2{
+    margin:0;
+    font-size:30px;
+    color:#222;
+}
+
+.stat-card p{
+    margin-top:6px;
+    color:#6b7280;
+    font-weight:600;
+}
+
+/* ==========================
+   DASHBOARD GRID
+========================== */
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+    gap:25px;
+}
+
+.dashboard-card{
+    background:white;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+}
+
+.dashboard-card h3{
+    margin-bottom:20px;
+    color:#24366e;
+    font-size:22px;
+}
+
+/* ==========================
+   LIST
+========================== */
+
+.dashboard-list{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.dashboard-list div{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    border-radius:10px;
+    background:#f8faff;
+}
+
+.dashboard-list span{
+    color:#555;
+    font-weight:500;
+}
+
+.dashboard-list strong{
+    font-size:22px;
+    color:#24366e;
+}
+
+/* ==========================
+   TABLE (Other pages)
+========================== */
+
+.dashboard-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.dashboard-table th{
+    background:#24366e;
+    color:white;
+    padding:15px;
+}
+
+.dashboard-table td{
+    padding:15px;
+    border-bottom:1px solid #eee;
+}
+
+.dashboard-table tr:hover{
+    background:#fafcff;
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
+
+@media(max-width:768px){
+
+.dashboard-content{
+    padding:18px;
+}
+
+.dashboard-grid{
+    grid-template-columns:1fr;
+}
+
+.stats-grid{
+    grid-template-columns:1fr;
+}
+
+}
